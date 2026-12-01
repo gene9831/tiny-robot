@@ -31,7 +31,6 @@ test('duplicate callback subscriptions have independent and idempotent cancellat
 test('notification respects cancellation and does not replay to newly added subscribers', () => {
   const values: [string, string][] = []
   const sender = createSender()
-  let cancelSecond: () => void
   sender.subscribe(() => {
     const { value } = sender.getSnapshot()
     values.push(['first', value])
@@ -40,7 +39,7 @@ test('notification respects cancellation and does not replay to newly added subs
       sender.subscribe(() => values.push(['new', sender.getSnapshot().value]))
     }
   })
-  cancelSecond = sender.subscribe(() => values.push(['second', sender.getSnapshot().value]))
+  const cancelSecond = sender.subscribe(() => values.push(['second', sender.getSnapshot().value]))
 
   sender.input('first edit')
   sender.input('next edit')
@@ -67,7 +66,6 @@ test('subscriber reentry publishes the latest complete snapshot to other consume
     value: 'draft',
     disabled: false,
     submitDisabled: true,
-    hasContent: true,
     canClear: true,
     canSubmit: false,
   }
@@ -94,7 +92,6 @@ test('subscribing after a reentrant commit waits for a subsequent change', () =>
       value: 'draft',
       disabled: false,
       submitDisabled: false,
-      hasContent: true,
       canClear: true,
       canSubmit: true,
     },

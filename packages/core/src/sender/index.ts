@@ -2,11 +2,17 @@ import { convertBooleanInput, convertStringInput, validateCallbackInput } from '
 import { createStore } from '../lib/store.js'
 import type { Controller, Transition, ValueChange } from '../lib/types.js'
 
-export type SenderChangeReason = 'input' | 'clear' | 'submit'
+export type SenderChangeReason = 'input' | 'clear'
 export type SenderChange = ValueChange<string, { reason: SenderChangeReason }>
 
 export interface SenderSubmit {
   readonly value: string
+}
+
+export interface SenderSnapshotInputs {
+  readonly value: string
+  readonly disabled?: boolean | undefined
+  readonly submitDisabled?: boolean | undefined
 }
 
 export interface SenderInputs extends Omit<SenderSnapshotInputs, 'value'> {
@@ -21,16 +27,14 @@ export interface SenderSnapshot {
   readonly value: string
   readonly disabled: boolean
   readonly submitDisabled: boolean
-  readonly hasContent: boolean
   readonly canClear: boolean
   readonly canSubmit: boolean
 }
 
-export interface SenderSnapshotInputs {
-  readonly value: string
-  readonly disabled?: boolean | undefined
-  readonly submitDisabled?: boolean | undefined
-  readonly allowEmptyTextSubmit?: boolean | undefined
+export interface SenderController extends Controller<SenderSnapshot, SenderInputs> {
+  input(text: string): void
+  clear(): void
+  submit(): void
 }
 
 type SenderAction =
@@ -53,7 +57,6 @@ const inputNormalizers = {
   value: (input: unknown) => convertStringInput(input, { defaultValue }),
   disabled: convertFlag,
   submitDisabled: convertFlag,
-  allowEmptyTextSubmit: convertFlag,
   onSubmit: validateCallbackInput,
   onValueChange: validateCallbackInput,
 } satisfies {
@@ -72,20 +75,14 @@ function normalizeInputs(inputs: SenderInputs, mode: 'create' | 'patch'): Sender
   return Object.fromEntries(entries)
 }
 
-function canSubmitText(state: SenderSnapshotInputs, hasContent: boolean): boolean {
-  return !state.disabled && !state.submitDisabled && (hasContent || state.allowEmptyTextSubmit === true)
-}
-
 export function resolveSenderSnapshot(state: SenderSnapshotInputs): SenderSnapshot {
   const { value, disabled = false, submitDisabled = false } = state
-  const hasContent = value.trim().length > 0
   return Object.freeze({
     value,
     disabled,
     submitDisabled,
-    hasContent,
     canClear: !disabled && value.length > 0,
-    canSubmit: canSubmitText(state, hasContent),
+    canSubmit: !disabled && !submitDisabled,
   })
 }
 
@@ -97,7 +94,6 @@ const transition: Transition<SenderSnapshotInputs, SenderAction, SenderEvent> = 
         value: patch.value ?? state.value,
         disabled: patch.disabled ?? state.disabled,
         submitDisabled: patch.submitDisabled ?? state.submitDisabled,
-        allowEmptyTextSubmit: patch.allowEmptyTextSubmit ?? state.allowEmptyTextSubmit,
       },
       events: [],
     }
@@ -108,12 +104,12 @@ const transition: Transition<SenderSnapshotInputs, SenderAction, SenderEvent> = 
 
   const previousValue = state.value
   if (action.type === 'submit') {
-    if (!canSubmitText(state, previousValue.trim().length > 0)) return { nextState: state, events }
-    events.push({ type: 'submit', payload: Object.freeze({ value: previousValue }) })
+    if (!state.submitDisabled) events.push({ type: 'submit', payload: Object.freeze({ value: previousValue }) })
+    return { nextState: state, events }
   }
 
-  const value = action.type === 'input' ? action.text : ''
-  if (value === previousValue) return { nextState: state, events }
+  const value = action.type === 'input' ? inputNormalizers.value(action.text)?.value : defaultValue
+  if (value === undefined || value === previousValue) return { nextState: state, events }
 
   events.push({
     type: 'valueChange',
@@ -122,18 +118,12 @@ const transition: Transition<SenderSnapshotInputs, SenderAction, SenderEvent> = 
   return { nextState: { ...state, value }, events }
 }
 
-export interface SenderController extends Controller<SenderSnapshot, SenderInputs> {
-  input(text: string): void
-  clear(): void
-  submit(): void
-}
-
 export function createSender(options: SenderOptions = {}): SenderController {
   const inputs = normalizeInputs(options, 'create')
   if (!inputs) throw new TypeError('Invalid Sender options')
 
-  const { value = defaultValue, disabled, submitDisabled, allowEmptyTextSubmit } = inputs
-  let state: SenderSnapshotInputs = { value, disabled, submitDisabled, allowEmptyTextSubmit }
+  const { value = defaultValue, disabled, submitDisabled } = inputs
+  let state: SenderSnapshotInputs = { value, disabled, submitDisabled }
   let { onSubmit, onValueChange } = inputs
   const store = createStore(resolveSenderSnapshot(state))
 
@@ -150,7 +140,7 @@ export function createSender(options: SenderOptions = {}): SenderController {
       }
       return changeCallback ? () => changeCallback(event.payload) : undefined
     })
-    const snapshot = resolveSenderSnapshot(nextState)
+    const snapshot = nextState === state ? store.getSnapshot() : resolveSenderSnapshot(nextState)
     state = nextState
     store.publish(snapshot, ...callbacks)
   }

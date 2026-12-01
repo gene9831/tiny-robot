@@ -12,7 +12,7 @@ import type {
 const senderOptions: SenderOptions = {
   value: undefined,
   onValueChange(change: SenderChange) {
-    const reason: 'input' | 'clear' | 'submit' = change.context.reason
+    const reason: 'input' | 'clear' = change.context.reason
     void reason
     // @ts-expect-error Event context fields are read-only.
     change.context.reason = 'input'
@@ -47,7 +47,6 @@ const senderPatch: Partial<SenderInputs> = {
   value: undefined,
   disabled: undefined,
   submitDisabled: undefined,
-  allowEmptyTextSubmit: undefined,
   onValueChange: undefined,
   onSubmit: undefined,
 }

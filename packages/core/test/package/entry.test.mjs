@@ -8,12 +8,12 @@ test('public ESM and CommonJS entry points support the same controller contract'
   const esm = await import('@opentiny/tiny-robot-core')
   const cjs = require('@opentiny/tiny-robot-core')
   for (const { createSender, resolveSenderSnapshot } of [esm, cjs]) {
-    assert.equal(resolveSenderSnapshot({ value: 'Hello' }).canSubmit, true)
+    assert.equal(resolveSenderSnapshot({ value: '' }).canSubmit, true)
     const submissions = []
     const sender = createSender({ value: 'Hello', onSubmit: (submission) => submissions.push(submission) })
     sender.submit()
     assert.deepEqual(submissions, [{ value: 'Hello' }])
-    assert.equal(sender.getSnapshot().value, '')
+    assert.equal(sender.getSnapshot().value, 'Hello')
     sender.destroy()
   }
 })

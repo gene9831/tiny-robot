@@ -3,19 +3,18 @@ import { test } from 'vitest'
 import { createSender } from '../../src/sender/index.js'
 import type { SenderChange, SenderSnapshot, SenderSubmit } from '../../src/sender/index.js'
 
-test('sender initializes an empty complete snapshot', () => {
+test('SD-0101 sender initializes an empty complete snapshot', () => {
   const sender = createSender()
   assert.deepEqual(sender.getSnapshot(), {
     value: '',
     disabled: false,
     submitDisabled: false,
-    hasContent: false,
     canClear: false,
-    canSubmit: false,
+    canSubmit: true,
   })
 })
 
-test('sender reads supported options from prototype accessors and methods', () => {
+test('SD-0102 sender reads supported options from prototype accessors and methods', () => {
   const submissions: SenderSubmit[] = []
   class SenderModel {
     get value() {
@@ -33,7 +32,6 @@ test('sender reads supported options from prototype accessors and methods', () =
     value: '类实例文本',
     disabled: false,
     submitDisabled: false,
-    hasContent: true,
     canClear: true,
     canSubmit: true,
   })
@@ -41,7 +39,7 @@ test('sender reads supported options from prototype accessors and methods', () =
   assert.deepEqual(submissions, [{ value: '类实例文本' }])
 })
 
-test('external input synchronization adopts effective text without emitting a change', () => {
+test('SD-0103 external input synchronization adopts effective text without emitting a change', () => {
   const events: SenderChange[] = []
   const sender = createSender({ value: '旧', onValueChange: (change) => events.push(change) })
   sender.updateInputs({ value: '' })
@@ -52,14 +50,13 @@ test('external input synchronization adopts effective text without emitting a ch
   assert.deepEqual(events, [])
 })
 
-test('sender partial updates preserve omitted fields and reset explicit undefined flags', () => {
+test('SD-0104 sender partial updates preserve omitted fields and reset explicit undefined flags', () => {
   const sender = createSender({ value: '文本', disabled: true, submitDisabled: true })
   sender.updateInputs({ disabled: undefined })
   assert.deepEqual(sender.getSnapshot(), {
     value: '文本',
     disabled: false,
     submitDisabled: true,
-    hasContent: true,
     canClear: true,
     canSubmit: false,
   })
@@ -68,25 +65,7 @@ test('sender partial updates preserve omitted fields and reset explicit undefine
   assert.equal(sender.getSnapshot().canSubmit, true)
 })
 
-test('sender uses the same draft default at creation and on explicit reset', () => {
-  const initial = createSender({ value: undefined }).getSnapshot()
-  assert.equal(initial.value, '')
-
-  const snapshots: SenderSnapshot[] = []
-  const sender = createSender({
-    value: '草稿',
-    disabled: true,
-    onValueChange: () => assert.fail('Input synchronization emitted a value change event'),
-  })
-  sender.subscribe(() => snapshots.push(sender.getSnapshot()))
-  sender.updateInputs({ value: undefined })
-
-  const expected = { ...initial, disabled: true }
-  assert.deepEqual(sender.getSnapshot(), expected)
-  assert.deepEqual(snapshots, [expected])
-})
-
-test('sender rejects an invalid input patch without applying any part of it', () => {
+test('SD-0105 sender rejects an invalid input patch without applying any part of it', () => {
   const submissions: SenderSubmit[] = []
   const changes: SenderChange[] = []
   const snapshots: SenderSnapshot[] = []
@@ -107,7 +86,6 @@ test('sender rejects an invalid input patch without applying any part of it', ()
     { value: ['新草稿'], submitDisabled: true },
     { value: '新草稿', disabled: [] },
     { value: '新草稿', submitDisabled: {} },
-    { value: '新草稿', allowEmptyTextSubmit: () => true },
     { value: '新草稿', onSubmit: '回调' },
     { value: '新草稿', onValueChange: false },
   ]
@@ -120,10 +98,29 @@ test('sender rejects an invalid input patch without applying any part of it', ()
 
   sender.submit()
   assert.deepEqual(submissions, [{ value: '草稿' }])
-  assert.deepEqual(changes, [{ value: '', previousValue: '草稿', context: { reason: 'submit' } }])
+  sender.clear()
+  assert.deepEqual(changes, [{ value: '', previousValue: '草稿', context: { reason: 'clear' } }])
 })
 
-test('sender converts primitive drafts at creation and during synchronization', () => {
+test('SD-0106 sender uses the same draft default at creation and on explicit reset', () => {
+  const initial = createSender({ value: undefined }).getSnapshot()
+  assert.equal(initial.value, '')
+
+  const snapshots: SenderSnapshot[] = []
+  const sender = createSender({
+    value: '草稿',
+    disabled: true,
+    onValueChange: () => assert.fail('Input synchronization emitted a value change event'),
+  })
+  sender.subscribe(() => snapshots.push(sender.getSnapshot()))
+  sender.updateInputs({ value: undefined })
+
+  const expected = { ...initial, disabled: true, canSubmit: false }
+  assert.deepEqual(sender.getSnapshot(), expected)
+  assert.deepEqual(snapshots, [expected])
+})
+
+test('SD-0107 sender converts primitive drafts at creation and during synchronization', () => {
   const cases = [
     ['', ''],
     ['false', 'false'],
@@ -151,7 +148,7 @@ test('sender converts primitive drafts at creation and during synchronization', 
   }
 })
 
-test('sender converts primitive operation flags at creation and during synchronization', () => {
+test('SD-0108 sender converts primitive operation flags at creation and during synchronization', () => {
   const cases = [
     ['', false],
     ['false', true],
@@ -167,7 +164,7 @@ test('sender converts primitive operation flags at creation and during synchroni
     [Symbol('x'), true],
   ] as const
   for (const [input, expected] of cases) {
-    const flags = { disabled: input, submitDisabled: input, allowEmptyTextSubmit: input }
+    const flags = { disabled: input, submitDisabled: input }
     // @ts-expect-error Exercise JavaScript boolean conversion.
     const created = createSender(flags)
     const updated = createSender()
@@ -177,13 +174,12 @@ test('sender converts primitive operation flags at creation and during synchroni
     for (const sender of [created, updated]) {
       assert.equal(sender.getSnapshot().disabled, expected)
       assert.equal(sender.getSnapshot().submitDisabled, expected)
-      sender.updateInputs({ disabled: false, submitDisabled: false })
-      assert.equal(sender.getSnapshot().canSubmit, expected)
+      assert.equal(sender.getSnapshot().canSubmit, !expected)
     }
   }
 })
 
-test('sender rejects invalid creation options before returning a controller', () => {
+test('SD-0109 sender rejects invalid creation options before returning a controller', () => {
   const object = { toString: () => assert.fail('An object was coerced to text') }
   // @ts-expect-error Exercise invalid JavaScript input.
   assert.throws(() => createSender({ value: object }), TypeError)
