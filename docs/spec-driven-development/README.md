@@ -2,15 +2,40 @@
 
 本目录介绍独立于具体产品的通用组件架构、设计原则及规范驱动开发方式。
 
-## 文档入口
+## Core 设计阅读顺序
+
+按设计所依赖的约定依次阅读。
+
+1. 确定架构范围、职责与协作方向。 [架构总览](./cross-framework-component-architecture.md)
+2. 建立组件语义、状态所有权及职责边界。 [通用 UI 组件设计基础](./component-design-foundations.md)
+3. 细化输入、状态、事件、公开方法及验收条件。 [公共组件契约规范](./component-contract-standard.md)
+4. 定义 Core 实例、快照、状态转换和事件交付。 [共享内核最小协议](./component-core-protocol.md)
+5. 将公共约定应用到草稿编辑、清空、提交及验收。 [Sender Core 设计稿](../../packages/core/src/sender/design.md)
+
+## 专题和实现入口
 
 | 文档 | 作用 |
 | --- | --- |
-| [跨框架组件库架构与规范驱动开发](./cross-framework-component-architecture.md) | 七个职责部分、协作关系、能力基础、AI 辅助开发流程及待补充主题 |
-| [通用 UI 组件设计基础](./component-design-foundations.md) | 总览的一份详细补充，定义组件模型、行为契约及职责边界 |
-| [公共组件契约规范](./component-contract-standard.md) | 区分输入形式、属性角色与状态所有权，定义事件与可选方法契约，结合 Input、Select、Dialog 场景说明行为及验收判据 |
+| [组件设计与验收索引](./component-index.md) | 按组件查找 Core 设计和可执行验收 |
+| [核心包说明](../../packages/core/README.md) | Core 包入口、维护规则与验证命令 |
 
-其他规范与能力设计的预留主题见总览第 2 节。文档状态与实现能力状态分别表示：已有文档不代表能力已经实现，待补充主题不代表方案已经确定。
+### 待补充专题
+
+下表列出仍需补充的主题和预留路径。已编写的文档分别标明设计状态。实现能力以源码和验收为准。
+
+| 主题 | 预留路径 | 需要展开的内容 |
+| --- | --- | --- |
+| 组件描述格式与 Schema | `docs/spec-driven-development/component-description-schema.md` | 最小字段、结构校验、扩展、代码与能力引用、版本及迁移 |
+| 平台交互能力规范 | `docs/spec-driven-development/component-platform-interactions.md` | 浏览器中的元素引用、焦点、键盘接入、定位、滚动、测量、能力缺失及资源清理；按具体能力定义接口 |
+| UI 结构与组合规范 | `docs/spec-driven-development/component-rendering-and-composition.md` | 默认结构、组件部位、内容区域、插槽或投影、自定义结构与子组件协作 |
+| 设计 Token 与样式规范 | `docs/spec-driven-development/component-design-tokens-and-styling.md` | Token、主题、变体、状态样式、动画及稳定样式接口 |
+| 无障碍交互规范 | `docs/spec-driven-development/component-accessibility-standard.md` | 原生语义、可访问名称、ARIA、键盘模式、焦点与定制责任 |
+| 运行环境与兼容规范 | `docs/spec-driven-development/component-runtime-compatibility.md` | SSR、水合、稳定 ID、浏览器能力、支持版本与降级 |
+| 能力目录与依赖约定 | `docs/spec-driven-development/component-capability-catalog.md` | 已有与缺失能力、实现入口、接口版本、验证证据及组件依赖关系 |
+| AI 辅助开发与代码维护 | `docs/spec-driven-development/component-generation-and-maintenance.md` | 任务输入、能力复用、确定性生成、AI 修改范围、人工扩展、重新生成与失败处理 |
+| 验证与跨框架一致性规范 | `docs/spec-driven-development/component-validation-and-conformance.md` | 契约验收、内核、平台、适配、视觉及跨框架验证，独立审查与证据 |
+| 通用文档与示例规范 | `docs/spec-driven-development/component-docs-and-examples-standard.md` | 从公共契约形成框架文档、示例、API 参考及发布状态说明 |
+| 构建、版本与交付规范 | `docs/spec-driven-development/component-build-and-release.md` | 包边界、依赖、构建产物、版本兼容、发布及变更影响检查 |
 
 ## 适用范围
 
@@ -31,7 +56,7 @@
 
 目标是通过框架无关的共享内核、统一契约及适配机制接入不同前端框架，并支持原生 JavaScript。首批验证采用浏览器中的 Vue、React、Angular 和原生 JavaScript。
 
-其他框架可以补充面向浏览器的适配和 UI 实现，复用共享行为；具体可用性通过实现和验证确认。首批验证的具体版本、组件和顺序尚未确定。
+其他框架可以补充面向浏览器的适配和 UI 实现，复用共享行为；具体可用性通过实现和验证确认。
 
 详见[总览](./cross-framework-component-architecture.md)第 1、4.4、7 节。
 
@@ -59,13 +84,13 @@
 
 它们描述某个状态的权威来源。一个组件可以同时具有受控值、非受控展开状态和内部高亮状态。默认值变化、控制模式切换、重置和事件规则需要公共规范进一步约定。
 
-概念与职责见[组件设计基础](./component-design-foundations.md)第 6、12、13 节；值、状态和事件的具体场景见[公共组件契约规范](./component-contract-standard.md)。
+概念与职责见[组件设计基础](./component-design-foundations.md#6-受控与非受控)，初始化、控制模式和更新路径见[公共组件契约规范](./component-contract-standard.md#3-按状态维度确定所有权)。
 
 ### 输入形式、属性角色与状态所有权如何区分？
 
 输入形式说明组件通过哪类逻辑契约接收内容，例如属性、内容区域和上下文依赖；属性角色说明普通数据与配置、受控值、初始值的不同用途；状态所有权说明谁决定某个状态的有效值。
 
-例如 Select 的 `value` 是属性，角色是提供受控选中值，选中状态由应用决定；选项内容属于内容区域，即使 React 用 prop 传递也不改变其语义。上下文可以提供主题等配置，组件同时接受主题属性时还需要声明覆盖关系。
+以假设的 Select 为例，若应用通过 `value` 决定当前选中值，`value` 的形式是属性，角色是受控值，选中状态由应用拥有。若组件还允许应用提供选项内容，该入口属于内容区域，React 可以用 prop 承载它。主题等配置也可以由上下文提供，同一配置有多个入口时需声明覆盖关系。
 
 这些维度分别描述，互斥规则作用于同一维度中的逻辑声明，不要求各框架的传参语法互斥。具体分类、来源关系与场景见[公共组件契约规范](./component-contract-standard.md)。
 
@@ -87,6 +112,4 @@
 
 组件设计基础是总览的一份补充，集中定义组件语义与职责。公共契约、描述格式、内核协议、平台交互、框架适配、设计样式、无障碍、兼容、能力目录、验证及生成维护等主题需要各自的详细规范或设计。
 
-[公共组件契约规范](./component-contract-standard.md)已有输入形式、属性角色、状态所有权、事件与可选方法的草案及场景验收；其他主题的内容与状态见总览目录。
-
-详见[总览](./cross-framework-component-architecture.md)第 2 节。
+[公共组件契约规范](./component-contract-standard.md)已有输入形式、属性角色、状态所有权、事件与可选方法的草案及场景验收。其他主题见[待补充专题](#待补充专题)。

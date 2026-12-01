@@ -1,0 +1,44 @@
+{
+  "name": "@opentiny/tiny-robot-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Framework-independent component behavior for TinyRobot",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.0.0 || >=24.0.0"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean && tsc --noEmit false --emitDeclarationOnly --declarationMap --rootDir src --outDir dist",
+    "type-check": "tsc --noEmit && tsc -p tsconfig.test.json && tsc -p tsconfig.api.json",
+    "test": "pnpm build && pnpm type-check && pnpm test:behavior && node --test test/package/entry.test.mjs",
+    "test:behavior": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.17",
+    "tsup": "^8.0.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.4.3",
+    "vitest": "^4.1.4"
+  }
+}
