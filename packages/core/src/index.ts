@@ -1,12 +1,17 @@
-export type { Controller, ReadableStore, ValueChange } from './lib/types.js'
-export { createSender, resolveSenderSnapshot } from './sender/index.js'
+export type { Controller, ReadableStore, ValueChange } from './lib/types'
+export { createSenderBinding } from './sender/binding'
+export type { SenderBinding, SenderBindingOptions } from './sender/binding'
+export { createSender, deriveSnapshot as deriveSenderSnapshot, transition as transitionSender } from './sender/index'
 export type {
+  SenderAction,
   SenderChange,
   SenderChangeReason,
   SenderController,
+  SenderEvent,
   SenderInputs,
   SenderOptions,
   SenderSnapshot,
   SenderSnapshotInputs,
+  SenderState,
   SenderSubmit,
-} from './sender/index.js'
+} from './sender/index'

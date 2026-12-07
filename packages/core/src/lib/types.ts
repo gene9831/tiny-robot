@@ -9,7 +9,11 @@ export interface ReadableStore<Snapshot> {
 }
 
 export interface Controller<Snapshot, Inputs> extends ReadableStore<Snapshot> {
-  updateInputs(patch: Partial<Inputs>): void
+  /**
+   * 同步补丁中显式提供的输入字段。省略的字段保留原值。
+   * @returns 接受补丁时返回 `true`，即使值没有变化。校验拒绝时返回 `false`，整批输入保持原值。
+   */
+  patch(inputs: Partial<Inputs>): boolean
   destroy(): void
 }
 

@@ -1,0 +1,71 @@
+# 纯文本 Sender 浏览器契约
+
+本文描述 React Sender 的纯文本浏览器交互。有效草稿、组件输入绑定、命令和提交载荷见 [Sender 内核设计](../../../packages/core/src/sender/design.md)。
+
+## 输入、输出与结构
+
+[Web `SenderProps` 和 `SenderEvents`](../../../packages/web/src/sender/contracts.ts) 定义共享属性和事件。[React `SenderProps`](../../../packages/react/src/sender/index.tsx) 在此基础上提供事件回调。创建时传入 `value` 表示受控，空字符串也是受控值。省略或传入 `undefined` 表示非受控，仅在创建时读取 `defaultValue`。实例的值模式固定。
+
+发送按钮使用 Core 的 `canSubmit`。应用可通过 `submitDisabled` 实施自己的空文本规则。
+
+以下属性控制浏览器呈现。
+
+| 属性 | 缺省 | 用途 |
+| --- | --- | --- |
+| `primaryAction` | `'submit'` | 选择主按钮的动作，`'submit'` 显示「发送」，`'stop'` 显示「停止」。 |
+| `clearable` | `false` | 启用清空按钮，具体显示和禁用条件见下文。 |
+| `label` | `'消息'` | 原生 `textarea` 的可访问名称。 |
+| `placeholder` | `''` | 输入框占位文本。 |
+
+| React 回调 | 载荷与生效时机 |
+| --- | --- |
+| `onValueChange(change)` | 用户编辑或清空时交付 `SenderChange`。受控模式下 `value` 是候选，应用回传后生效；非受控模式下是本次已生效的值。`previousValue` 为交互前的有效文本，`context.reason` 为 `input` 或 `clear`。外部回传或替换文本不会再触发编辑回调。 |
+| `onSubmit(submission)` | 点击发送或按普通 Enter 时，交付当前有效草稿原文，包括空字符串及纯空白文本。提交后保留草稿；受控应用需要清空时可在提交处理函数中回传空字符串。 |
+| `onStop()` | 点击停止按钮时报告停止意图。 |
+
+非受控编辑生效后，紧接着触发的原生提交读取新草稿。非受控值变化与提交事件按动作顺序交付。回调中产生的这两类事件会等当前回调返回后再交付。受控编辑请求同步交给应用。
+
+发送和停止共用一个主操作位。点击发送和普通 Enter 经过同一 Web 编辑连接，组合输入期间暂缓提交。
+
+主按钮显示「停止」时，普通 Enter 仍走提交路径，点击主按钮发出独立的停止意图。应用消费意图后决定是否立即发送、入队或停止当前操作，并同步新的有效文本和输入条件。
+
+`disabled` 禁用编辑、清空、发送和停止。启用清空按钮时，React 在 `canClear` 为真时显示按钮。`canSubmit` 决定发送按钮能否点击。
+
+根元素使用 `tr-sender` 类名。输入区、操作区、发送按钮和停止按钮分别使用 `data-part="input"`、`data-part="actions"`、`data-part="submit"` 和 `data-part="stop"`。操作使用原生 `button type="button"`，清空或提交保持原有的焦点行为。
+
+React Sender 默认显示一行编辑框，操作区紧随其右侧。草稿包含显式换行，或在为右侧按钮留出空间后需要自动折行时，编辑框占满上方一行，操作区移到底部右侧。草稿缩短或容器变宽后，可恢复横排。支持 CSS `field-sizing: content` 的浏览器会按内容增高编辑框，最多显示六行，超出部分在编辑框内滚动。旧浏览器使用固定高度并允许滚动，显式换行仍会将操作区移到底部。切换布局时继续使用原有的编辑框和按钮。
+
+## 文本编辑与输入法
+
+[Web 编辑连接](../../../packages/web/README.md#文本输入连接)管理 `textarea` 的值、原生监听与选区，框架通过挂载后的元素引用接入。外部有效值在框架提交后同步。仅在值变化时写入 DOM。编辑框在所在的 Document 或 ShadowRoot 内获得焦点时，保留仍合法的选区。
+
+| 场景 | 浏览器行为 |
+| --- | --- |
+| 普通输入 | 将完整 DOM 文本交给内核，输入处理后校准到当前已提交的有效值。应用延后回传时先呈现当前有效值，收到新值后再同步。 |
+| `compositionstart` | 记录组合开始时的文本。组合期间浏览器管理输入草稿，Web 连接暂缓提出候选和校准 DOM。 |
+| 组合期间外部值变化 | 内核继续接收外部有效值，DOM 在组合结束后协调。 |
+| `compositionend` 且草稿改变 | 以完整文本提出一次候选；同值的后续最终 `input` 与该次组合合并。 |
+| `compositionend` 且草稿未变 | 只安排同步，DOM 采用最新外部有效值。 |
+| 组合结束后的独立编辑 | DOM 已校准为不同值时，后续重新输入旧草稿文本仍作为新的编辑处理。 |
+
+Web 连接负责监听、排队同步和解除监听，销毁后已排队的校准也随之失效。编辑连接读取 Core 绑定中的有效草稿，并将输入、清空和提交交给绑定。框架适配器根据宿主更新时机调用 `sync()` 校准 DOM。
+
+## 键盘
+
+下表描述 Sender 对原生 `textarea` 的键盘策略。实际提交仍由内核判定。
+
+| 操作 | 结果 |
+| --- | --- |
+| 普通 Enter | 调用与发送按钮相同的 `submit()` 并阻止原生换行。 |
+| Shift+Enter | 交给浏览器处理，保留原生换行。其他带修饰键的 Enter 也交给浏览器。 |
+| 长按 Enter | 拦截重复按键和意外换行。 |
+| 组合输入期间的 Enter | 交给输入法或浏览器。连接中的组合状态、`isComposing` 或兼容值 `keyCode=229` 都可识别该情况。 |
+| 已取消默认行为的按键 | 尊重上游对事件的处理。 |
+
+## 与队列和附件组合
+
+调用方通过 `submitDisabled` 同步队列或附件的提交条件。收到提交后，以本次文本和最新附件状态校验；应用可以在接受消息后清空对应的受控草稿，拒绝时保留它。
+
+## 浏览器验收
+
+[Core 绑定测试](../../../packages/core/test/sender/binding.test.ts)覆盖模式冲突、候选与回传、提交原文及外部更新。[React 浏览器场景](../../../packages/cross-framework/test/components.spec.ts)覆盖受控与非受控、键盘、组合事件、选区与卸载。[React 配置面板验收](../../../packages/cross-framework/test/sender-react.spec.ts)覆盖动态配置和应用回传。React 套件在普通 DOM 和开放 Shadow DOM 两种挂载环境运行。 [运行方式](../../../packages/cross-framework/README.md#react-sender-交互示例)

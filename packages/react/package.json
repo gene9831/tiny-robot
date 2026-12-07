@@ -1,0 +1,40 @@
+{
+  "name": "@opentiny/tiny-robot-react",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "vite build && tsdown",
+    "type-check": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@opentiny/tiny-robot-core": "workspace:*",
+    "@opentiny/tiny-robot-web": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "tsdown": "0.23.7",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  },
+  "peerDependencies": {
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "sideEffects": false
+}

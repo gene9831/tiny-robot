@@ -2,7 +2,7 @@
 
 - **范围** Core · 草稿编辑、清空与提交
 - **设计状态** 草案
-- **实现入口** [纯状态转换与便携控制器](./index.ts)
+- **实现入口** [纯状态转换与便携控制器](./index.ts) · [组件输入绑定](./binding.ts)
 - **验收入口** [验收条件](#验收条件)
 
 ## 用途与边界
@@ -13,7 +13,7 @@ Sender 管理一份可以编辑、清空和提交的文本草稿。提交时向�
 
 ### 输入
 
-创建控制器时，可以传入初始草稿、操作配置和[事件回调](#语义事件)。创建参数也可以通过原型 getter 提供字段。创建后通过 `updateInputs()` 同步补丁的自有字段。下表的类型用于 TypeScript 调用，运行时遵循[共享 Core 输入同步与转换规则](../../../../docs/spec-driven-development/component-core-protocol.md#3-状态动作与输入同步)。
+创建控制器时，可以传入初始草稿、操作配置和[事件回调](#语义事件)。创建参数也可以通过原型 getter 提供字段。创建后通过 `patch()` 同步补丁的自有字段。下表的类型用于 TypeScript 调用，运行时遵循[共享 Core 输入同步与转换规则](../../../../docs/spec-driven-development/component-core-protocol.md#3-状态动作与输入同步)。
 
 | 字段 | 类型 | 缺省 | 转换 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -21,11 +21,11 @@ Sender 管理一份可以编辑、清空和提交的文本草稿。提交时向�
 | `disabled` | `boolean` | `false` | `Boolean()` | 为真时阻止编辑、清空和提交。输入同步仍可执行。 |
 | `submitDisabled` | `boolean` | `false` | `Boolean()` | 为真时阻止提交。 |
 
-创建时遇到非法字段值会抛出 `TypeError`。补丁含有非法字段值时，`updateInputs()` 直接返回。转换与非法输入的验收见 [SD-0105、SD-0107、SD-0108、SD-0109](#创建与输入同步)。
+创建时遇到非法字段值会抛出 `TypeError`。补丁含有非法字段值时，`patch()` 返回 `false` 并保留整批输入的原值。转换与非法输入的验收见 [SD-0105、SD-0107、SD-0108、SD-0109](#创建与输入同步)。
 
 ### 语义事件
 
-创建时传入函数即可注册相应的事件回调，省略或传入 `undefined` 时不注册。调用 `updateInputs()` 时，传入函数会注册或替换回调，省略回调字段会保留当前注册，显式传入 `undefined` 会解除注册。 [SD-0401](#回调与重入)
+创建时传入函数即可注册相应的事件回调，省略或传入 `undefined` 时不注册。调用 `patch()` 时，传入函数会注册或替换回调，省略回调字段会保留当前注册，显式传入 `undefined` 会解除注册。 [SD-0401](#回调与重入)
 
 | 事件回调 | 说明 | 载荷 |
 | --- | --- | --- |
@@ -57,14 +57,37 @@ type SenderChange = ValueChange<string, { reason: SenderChangeReason }>
 | `getSnapshot()` | `SenderSnapshot` | 读取只读快照，包含当前草稿、禁用配置及派生状态。快照字段值相同时复用原对象。 |
 | `subscribe(listener: (snapshot: SenderSnapshot) => void)` | `() => void` | 订阅整份快照变化，监听函数接收调用时的最新快照。 |
 | `subscribe<Selected>(selector, listener)` | `() => void` | 订阅 selector 的结果变化，例如 `canSubmit`。监听函数接收当前值和上一次的值。 [SD-0203](#编辑与快照) |
-| `updateInputs(patch: Partial<SenderInputs>)` | `void` | 同步有效值、配置和回调。 |
+| `patch(inputs: Partial<SenderInputs>)` | `boolean` | 同步有效值、配置和回调。接受时返回 `true`，包括空补丁和同值补丁。校验拒绝时返回 `false`。 |
 | `destroy()` | `void` | 销毁控制器并释放订阅。 [SD-0501](#销毁) |
 
 selector 从 `SenderSnapshot` 中选取所需值。例如，`sender.subscribe(snapshot => snapshot.canSubmit, listener)` 只在提交许可改变时通知。 [共享订阅协议](../../../../docs/spec-driven-development/component-core-protocol.md#2-读取与订阅)
 
-#### 快照计算函数
+#### 纯规则函数
 
-`resolveSenderSnapshot(inputs: SenderSnapshotInputs): SenderSnapshot` 根据传入的有效草稿和配置纯计算快照。React 适配器可在渲染时调用此函数计算快照，并在 React 提交后同步控制器输入。
+`deriveSenderSnapshot(state: SenderState): SenderSnapshot` 根据有效草稿和禁用配置计算只读快照。现有的 `SenderSnapshotInputs` 是 `SenderState` 的类型别名。
+
+`transitionSender(state: SenderState, action: SenderAction)` 计算交互结果，返回 `{ nextState, events }`。动作包括 `input`、`clear` 和 `submit`。`events` 包含按顺序计算出的 `SenderEvent`，由调用方交付。JavaScript 调用传入未知动作类型时，返回原状态和空事件列表。两个函数都可以独立于控制器调用。
+
+受控应用可将编辑或清空的结果作为候选值交给草稿的持有者，后续动作使用应用回传的有效草稿。控制器复用同一转换，在发布快照和交付事件前应用 `nextState`。外部输入同步使用控制器的 `patch()`。 [包入口验收](../../test/package/entry.test.mjs)
+
+#### 组件输入绑定
+
+`createSenderBinding` 创建一个 `createSender` 实例，并提供组件输入的同步规则。初始化时传入 `value` 表示受控，空字符串也适用。省略 `value` 时由 Store 持有草稿，并且只在创建时读取 `defaultValue`。
+
+```ts
+createSenderBinding(options?: SenderBindingOptions, warn?: (message: string) => void): SenderBinding
+```
+
+| 方法 | 用途 |
+| --- | --- |
+| `update(options)` | 同步一份完整的组件输入。省略的配置或回调恢复缺省值。 |
+| `patch(inputs)` | 只同步补丁的自有字段。省略的字段保留原值，配置显式传入 `undefined` 时恢复缺省值。 |
+
+受控编辑与清空同步发出 `onValueChange` 候选，应用回传有效值后才更新快照。非受控编辑与清空直接应用底层命令。两种模式均提交快照中的当前有效草稿。
+
+受控候选回调及其重入命令的未捕获异常由 `AggregateError` 报告，每个原始异常直接保存在 `errors` 中。例如，候选回调内调用 `submit()`，若 `onSubmit` 抛出异常，外层编辑命令的 `errors[0]` 就是该异常。应用自行创建并抛出的 `AggregateError` 作为一个原始异常保留。
+
+`update()` 与 `patch()` 都以布尔值报告输入是否被接受。同值输入返回 `true`，无效输入或模式冲突会拒绝整批同步并返回 `false`。模式冲突可以通过可选的 `warn` 处理。快照、订阅、命令与销毁由同一实例提供。 [绑定行为验收](../../test/sender/binding.test.ts)
 
 ## 状态模型
 
@@ -111,7 +134,7 @@ const canSubmit = !disabled && !submitDisabled
 | `value` | `clear()` | `!canClear` | `value` 保持原值 | 无 | [SD-0204](#编辑与快照)、[SD-0304](#提交与禁用) |
 | `value` | `submit()` | `canSubmit` | `value` 保持原值 | `onSubmit` | [SD-0301](#提交与禁用) |
 | `value` | `submit()` | `!canSubmit` | `value` 保持原值 | 无 | [SD-0303、SD-0304、SD-0305](#提交与禁用) |
-| `snapshot` | `updateInputs(patch)` | 补丁合法 | 按更新后的输入重新计算 `snapshot` | 无 | [SD-0103、SD-0104、SD-0106](#创建与输入同步)、[SD-0304](#提交与禁用) |
+| `snapshot` | `patch(inputs)` | 补丁合法 | 按更新后的输入重新计算 `snapshot` | 无 | [SD-0103、SD-0104、SD-0106](#创建与输入同步)、[SD-0304](#提交与禁用) |
 
 控制器在应用下一状态前捕获本次回调与载荷。订阅期间替换的回调从下一次动作起生效。 [SD-0402](#回调与重入)
 
@@ -138,7 +161,7 @@ const canSubmit = !disabled && !submitDisabled
 | 编号 | 前提 | 操作 | 预期 |
 | --- | --- | --- | --- |
 | [SD-0201](../../test/sender/snapshot.test.ts#L6) | 草稿为非空文本 | 输入纯空白文本，再调用 `clear()` | 编辑保留空白原文，`canClear` 为真。清空后草稿为空，`canClear` 为假，清空事件的 `previousValue` 保留原始空白。 |
-| [SD-0202](../../test/sender/snapshot.test.ts#L27) | 实例已有草稿 | 用新文本和提交限制调用 `resolveSenderSnapshot()` | 返回反映新输入的只读快照，实例保留原快照。 |
+| [SD-0202](../../test/sender/snapshot.test.ts#L27) | 实例已有草稿 | 用新文本和提交限制调用 `deriveSenderSnapshot()` | 返回反映新输入的只读快照，实例保留原快照。 |
 | [SD-0203](../../test/sender/snapshot.test.ts#L42) | 空稿实例同时订阅整份快照和 `canSubmit` | 依次输入 `A`、`AB`，禁用提交，取消局部订阅，再恢复提交 | 局部订阅注册时无通知，只收到禁用提交的变化。整份快照订阅收到每次快照变化。 |
 | [SD-0204](../../test/sender/snapshot.test.ts#L73) | 分别准备非空草稿和空草稿 | 对非空草稿重复输入相同文本、同步相同草稿。对空草稿调用 `clear()`。 | 每次操作都复用原快照。 |
 | [SD-0205](../../test/sender/snapshot.test.ts#L89) | 草稿为 `'草稿'`，调用方绕过 TypeScript 类型检查 | 连续两次向 `input()` 传入数字 `42`，再提交 | 首次编辑将草稿变为字符串 `'42'`，订阅者和编辑回调各收到一次变化。重复编辑复用快照，提交载荷为 `{ value: '42' }`。 |

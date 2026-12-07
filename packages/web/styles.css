@@ -1,0 +1,104 @@
+.tr-sender:where(:has(> [data-part='input'])) {
+  color: var(--tr-color-text, #182439);
+  font: inherit;
+  border: 1px solid var(--tr-color-border, #ccd4e2);
+  border-radius: var(--tr-radius, 12px);
+  padding: 12px;
+  background: white;
+
+  & textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 88px;
+    resize: vertical;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 6px;
+  }
+
+  & textarea:focus-visible {
+    outline: 2px solid var(--tr-color-primary, #245bd6);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  & [data-part='actions'] {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  & button {
+    font: inherit;
+    padding: 7px 16px;
+    border: 1px solid var(--tr-color-border, #ccd4e2);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+  }
+
+  & button[data-part='submit'] {
+    color: white;
+    background: var(--tr-color-primary, #245bd6);
+    border-color: var(--tr-color-primary, #245bd6);
+  }
+
+  & button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  & button:focus-visible {
+    outline: 2px solid var(--tr-color-primary, #245bd6);
+    outline-offset: 2px;
+  }
+
+  &[data-layout='auto'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 8px;
+  }
+
+  &[data-layout='auto'] > textarea {
+    flex: 1 1 0;
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: calc(1lh + 12px);
+    max-block-size: calc(6lh + 12px);
+    line-height: 1.5;
+    resize: none;
+    overflow-y: auto;
+
+    @supports (field-sizing: content) {
+      field-sizing: content;
+      flex: 1 0 auto;
+
+      &:placeholder-shown {
+        field-sizing: fixed;
+        flex-basis: 0;
+      }
+    }
+
+    &[data-sender-newline] {
+      flex-basis: 100%;
+
+      @supports not (field-sizing: content) {
+        min-block-size: calc(2lh + 12px);
+      }
+    }
+  }
+
+  &[data-layout='auto'] > [data-part='actions'] {
+    flex: none;
+    margin-inline-start: auto;
+    max-inline-size: 100%;
+    padding-top: 0;
+    flex-wrap: wrap;
+  }
+}

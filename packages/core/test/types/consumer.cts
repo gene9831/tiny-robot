@@ -5,5 +5,5 @@ const senderSnapshot: core.SenderSnapshot = sender.getSnapshot()
 const canSubmit: boolean = senderSnapshot.canSubmit
 void canSubmit
 sender.submit()
-sender.updateInputs({ value: undefined, onSubmit: undefined, submitDisabled: undefined })
+sender.patch({ value: undefined, onSubmit: undefined, submitDisabled: undefined })
 sender.destroy()

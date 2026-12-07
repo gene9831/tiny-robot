@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { createSender } from '../../src/sender/index.js'
-import type { SenderChange } from '../../src/sender/index.js'
+import { createSender } from '../../src/sender/index'
+import type { SenderChange } from '../../src/sender/index'
 
 test('SD-0401 sender callback replacements and removals do not change snapshots', () => {
   const sender = createSender({ value: '原文' })
@@ -13,7 +13,7 @@ test('SD-0401 sender callback replacements and removals do not change snapshots'
   ]
   for (const [value, callback] of edits) {
     const before = sender.getSnapshot()
-    sender.updateInputs({ onValueChange: callback })
+    sender.patch({ onValueChange: callback })
     assert.equal(sender.getSnapshot(), before)
     sender.input(value)
   }
@@ -27,7 +27,7 @@ test('SD-0402 sender value events capture their callback and payload before subs
   const original: SenderChange[] = []
   const replacement: SenderChange[] = []
   const sender = createSender({ onValueChange: (change) => original.push(change) })
-  sender.subscribe(() => sender.updateInputs({ onValueChange: (change) => replacement.push(change) }))
+  sender.subscribe(() => sender.patch({ onValueChange: (change) => replacement.push(change) }))
   sender.input('一次')
   sender.input('二次')
   assert.deepEqual(original, [{ value: '一次', previousValue: '', context: { reason: 'input' } }])
@@ -97,7 +97,7 @@ test('SD-0501 destroyed sender retains its final snapshot and rejects every comm
     () => sender.input('新值'),
     () => sender.clear(),
     () => sender.submit(),
-    () => sender.updateInputs({ submitDisabled: true }),
+    () => sender.patch({ submitDisabled: true }),
     () => sender.subscribe(() => {}),
   ])
     assert.throws(action, /destroyed/i)

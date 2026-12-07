@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { createSender } from '../../src/sender/index.js'
-import type { SenderChange, SenderSnapshot, SenderSubmit } from '../../src/sender/index.js'
+import { createSender } from '../../src/sender/index'
+import type { SenderChange, SenderSnapshot, SenderSubmit } from '../../src/sender/index'
 
 test.each([' 你好\n ', '', ' \n\t'])('SD-0301 submit delivers the exact draft %j and preserves the snapshot', (value) => {
   const submissions: SenderSubmit[] = []
@@ -26,7 +26,7 @@ test('SD-0302 a submit callback can replace the effective draft and block the ne
     value: '你好',
     onSubmit(submission) {
       submissions.push(submission)
-      sender.updateInputs({ value: '下一条', submitDisabled: true })
+      sender.patch({ value: '下一条', submitDisabled: true })
     },
   })
   sender.subscribe((snapshot) => snapshots.push(snapshot))
@@ -61,7 +61,7 @@ test('SD-0304 disabled sender blocks all interactions but still accepts external
   sender.clear()
   sender.submit()
   assert.equal(sender.getSnapshot(), initial)
-  sender.updateInputs({ value: '新' })
+  sender.patch({ value: '新' })
   assert.deepEqual(sender.getSnapshot(), {
     value: '新',
     disabled: true,
@@ -83,7 +83,7 @@ test('SD-0305 submitDisabled blocks an empty draft until the caller enables subm
   sender.submit()
   assert.deepEqual(submissions, [])
 
-  sender.updateInputs({ submitDisabled: false })
+  sender.patch({ submitDisabled: false })
   assert.equal(sender.getSnapshot().canSubmit, true)
   sender.submit()
   assert.deepEqual(submissions, [{ value: '' }])

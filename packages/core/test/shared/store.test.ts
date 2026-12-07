@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { createStore } from '../../src/lib/store.js'
+import { createStore } from '../../src/lib/store'
 
 test('selector reentry commits state immediately and delivers events in commit order', () => {
   const store = createStore({ count: 0 })

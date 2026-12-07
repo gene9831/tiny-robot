@@ -1,6 +1,6 @@
 # @opentiny/tiny-robot-core
 
-框架无关的组件行为原型。Core 用纯 TypeScript 表达状态、动作和派生规则。便携控制器可保存状态及交付动作结果。包为私有原型。
+框架无关的组件行为原型。Core 用纯 TypeScript 表达状态、动作和派生规则。便携控制器保存状态及交付动作结果，组件输入绑定处理控制模式和有效值回传。浏览器组件按[共享适配契约](../../docs/spec-driven-development/component-framework-adapters.md)接入。包为私有原型。
 
 ## 组件索引
 
@@ -8,7 +8,9 @@
 
 | 组件契约 | 创建入口 |
 | --- | --- |
-| [纯文本 Sender](./src/sender/design.md) | `createSender(options?)` |
+| [纯文本 Sender](./src/sender/design.md) | `createSender(options?)`、`createSenderBinding(options?, warn?)` |
+
+查找原型的浏览器 UI 和适用范围，见[跨框架演示与验收](../cross-framework/README.md)。
 
 ## 共享协议与维护
 
@@ -18,13 +20,13 @@
 
 ## 运行与验证
 
-使用仓库声明的 pnpm 和 Node.js 22 或更新的 LTS 版本。安装工作区依赖后，在仓库根目录运行：
+使用仓库声明的 pnpm。构建使用 tsdown，需要 Node.js 22.18+、24.11+ 或更新的 LTS 版本。安装工作区依赖后，在仓库根目录运行：
 
 ```sh
 pnpm --filter @opentiny/tiny-robot-core test
 ```
 
-`test` 依次构建 ESM、CommonJS 和声明文件，检查源码、行为测试及消费端类型，然后运行 Vitest 行为测试和原生 Node.js 包入口测试。
+`test` 依次构建 ESM、CommonJS 及各自的声明文件，检查源码、行为测试及消费端类型，然后运行 Vitest 行为测试和原生 Node.js 包入口测试。
 
 行为用例按组件放在 `test/<component>/`，共享机制用例放在 `test/shared/`。单独运行行为测试时，可以直接执行 `pnpm --filter @opentiny/tiny-robot-core test:behavior`。在命令后附加 `test/sender` 可只运行 Sender。包入口测试位于 `test/package/`，以实际包名验证 `import` 与 `require`。
 

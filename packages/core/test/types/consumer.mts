@@ -1,11 +1,17 @@
-import { createSender, resolveSenderSnapshot } from '@opentiny/tiny-robot-core'
+import { createSender, createSenderBinding, deriveSenderSnapshot, transitionSender } from '@opentiny/tiny-robot-core'
 import type {
   ReadableStore,
+  SenderAction,
+  SenderBinding,
+  SenderBindingOptions,
   SenderChange,
   SenderController,
+  SenderEvent,
   SenderInputs,
   SenderOptions,
   SenderSnapshot,
+  SenderSnapshotInputs,
+  SenderState,
   SenderSubmit,
 } from '@opentiny/tiny-robot-core'
 
@@ -50,27 +56,50 @@ const senderPatch: Partial<SenderInputs> = {
   onValueChange: undefined,
   onSubmit: undefined,
 }
-sender.updateInputs(senderPatch)
+const acceptedPatch: boolean = sender.patch(senderPatch)
+void acceptedPatch
 sender.input('Hello')
 sender.clear()
 sender.submit()
 // @ts-expect-error The typed draft input is a string or undefined.
-sender.updateInputs({ value: null })
+sender.patch({ value: null })
 // @ts-expect-error Sender's typed draft input is a string.
-sender.updateInputs({ value: 42 })
+sender.patch({ value: 42 })
 // @ts-expect-error Sender's typed operation flags are boolean.
-sender.updateInputs({ disabled: 'false' })
+sender.patch({ disabled: 'false' })
 // @ts-expect-error Sender inputs require text.
 sender.input(42)
 // @ts-expect-error Initialization is not a mutable input.
-sender.updateInputs({ defaultValue: 'Changed' })
+sender.patch({ defaultValue: 'Changed' })
 // @ts-expect-error Sender snapshots are read-only.
 senderReadable.getSnapshot().submitDisabled = true
 
-const projectedSender: SenderSnapshot = resolveSenderSnapshot({ value: 'Hello', submitDisabled: undefined })
+const projectedSender: SenderSnapshot = deriveSenderSnapshot({ value: 'Hello', submitDisabled: undefined })
 void projectedSender.canSubmit
 void projectedSender.canClear
 // @ts-expect-error Pure projections preserve the read-only snapshot contract.
 projectedSender.value = 'Changed'
 // @ts-expect-error Sender projection requires an effective text value.
-resolveSenderSnapshot({ submitDisabled: true })
+deriveSenderSnapshot({ submitDisabled: true })
+
+const state: SenderState = { value: 'Hello' }
+const snapshotInputs: SenderSnapshotInputs = state
+const action: SenderAction = { type: 'input', text: 'Hello again' }
+const { nextState, events } = transitionSender(snapshotInputs, action)
+const senderEvents: readonly SenderEvent[] = events
+void nextState.value
+void senderEvents
+// @ts-expect-error External input synchronization belongs to the controller.
+transitionSender(state, { type: 'sync', patch: { value: '' } })
+
+const bindingOptions: SenderBindingOptions = { defaultValue: 'Initial draft' }
+const binding: SenderBinding = createSenderBinding(bindingOptions)
+const bindingStore: ReadableStore<SenderSnapshot> = binding
+const accepted: boolean = binding.update({ disabled: false })
+void bindingStore
+void accepted
+const patched: boolean = binding.patch({ disabled: undefined })
+void patched
+// @ts-expect-error A binding only reads its default value at creation.
+binding.update({ defaultValue: 'Changed' })
+binding.destroy()

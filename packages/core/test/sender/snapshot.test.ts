@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { createSender, resolveSenderSnapshot } from '../../src/sender/index.js'
-import type { SenderChange } from '../../src/sender/index.js'
+import { createSender, deriveSnapshot } from '../../src/sender/index'
+import type { SenderChange } from '../../src/sender/index'
 
 test('SD-0201 sender preserves whitespace on input and reports it when cleared', () => {
   const changes: SenderChange[] = []
@@ -27,7 +27,7 @@ test('SD-0201 sender preserves whitespace on input and reports it when cleared',
 test('SD-0202 pure sender projection derives current inputs without changing an existing controller', () => {
   const sender = createSender({ value: '旧文本' })
   const original = sender.getSnapshot()
-  const projected = resolveSenderSnapshot({ value: '新文本', submitDisabled: true })
+  const projected = deriveSnapshot({ value: '新文本', submitDisabled: true })
   assert.deepEqual(projected, {
     value: '新文本',
     submitDisabled: true,
@@ -55,11 +55,11 @@ test('SD-0203 selector subscriptions only notify when canSubmit changes', () => 
   assert.deepEqual(selected, [])
   sender.input('A')
   sender.input('AB')
-  sender.updateInputs({ submitDisabled: true })
+  sender.patch({ submitDisabled: true })
 
   assert.deepEqual(selected, [[false, true]])
   unsubscribe()
-  sender.updateInputs({ submitDisabled: false })
+  sender.patch({ submitDisabled: false })
   assert.equal(sender.getSnapshot().canSubmit, true)
   assert.deepEqual(selected, [[false, true]])
   assert.deepEqual(snapshots, [
@@ -74,9 +74,10 @@ test('SD-0204 same sender values retain snapshot identity and old snapshots rema
   const sender = createSender({ value: '相同', onValueChange: () => assert.fail() })
   const initial = sender.getSnapshot()
   sender.input('相同')
-  sender.updateInputs({ value: '相同' })
+  assert.equal(sender.patch({ value: '相同' }), true)
+  assert.equal(sender.patch({}), true)
   assert.equal(sender.getSnapshot(), initial)
-  sender.updateInputs({ submitDisabled: true })
+  sender.patch({ submitDisabled: true })
   assert.equal(initial.canSubmit, true)
   assert.throws(() => Object.assign(initial, { value: '改写' }), TypeError)
 

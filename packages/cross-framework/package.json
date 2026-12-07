@@ -1,0 +1,27 @@
+{
+  "name": "@opentiny/tiny-robot-cross-framework",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:react": "vite --host 127.0.0.1",
+    "test:react": "playwright test",
+    "build:react": "vite build",
+    "type-check:react": "tsc --noEmit -p tsconfig.react.json && tsc -p test/types/tsconfig.react-library.json && tsc -p test/types/tsconfig.react-library.json --module ESNext --moduleResolution Bundler"
+  },
+  "dependencies": {
+    "@opentiny/tiny-robot-core": "workspace:*",
+    "@opentiny/tiny-robot-web": "workspace:*",
+    "@opentiny/tiny-robot-react": "workspace:*",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}

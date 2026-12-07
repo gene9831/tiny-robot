@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { createSender } from '../../src/sender/index.js'
-import type { SenderChange, SenderSnapshot, SenderSubmit } from '../../src/sender/index.js'
+import { createSender } from '../../src/sender/index'
+import type { SenderChange, SenderSnapshot, SenderSubmit } from '../../src/sender/index'
 
 test('SD-0101 sender initializes an empty complete snapshot', () => {
   const sender = createSender()
@@ -42,9 +42,9 @@ test('SD-0102 sender reads supported options from prototype accessors and method
 test('SD-0103 external input synchronization adopts effective text without emitting a change', () => {
   const events: SenderChange[] = []
   const sender = createSender({ value: '旧', onValueChange: (change) => events.push(change) })
-  sender.updateInputs({ value: '' })
+  sender.patch({ value: '' })
   assert.equal(sender.getSnapshot().value, '')
-  sender.updateInputs(Object.create({ value: '继承值', disabled: true }))
+  sender.patch(Object.create({ value: '继承值', disabled: true }))
   assert.equal(sender.getSnapshot().value, '')
   assert.equal(sender.getSnapshot().disabled, false)
   assert.deepEqual(events, [])
@@ -52,7 +52,7 @@ test('SD-0103 external input synchronization adopts effective text without emitt
 
 test('SD-0104 sender partial updates preserve omitted fields and reset explicit undefined flags', () => {
   const sender = createSender({ value: '文本', disabled: true, submitDisabled: true })
-  sender.updateInputs({ disabled: undefined })
+  sender.patch({ disabled: undefined })
   assert.deepEqual(sender.getSnapshot(), {
     value: '文本',
     disabled: false,
@@ -60,7 +60,7 @@ test('SD-0104 sender partial updates preserve omitted fields and reset explicit 
     canClear: true,
     canSubmit: false,
   })
-  sender.updateInputs({ submitDisabled: undefined })
+  sender.patch({ submitDisabled: undefined })
   assert.equal(sender.getSnapshot().submitDisabled, false)
   assert.equal(sender.getSnapshot().canSubmit, true)
 })
@@ -91,7 +91,7 @@ test('SD-0105 sender rejects an invalid input patch without applying any part of
   ]
   for (const patch of invalidPatches) {
     // @ts-expect-error Exercise invalid JavaScript input.
-    sender.updateInputs(patch)
+    assert.equal(sender.patch(patch), false)
     assert.equal(sender.getSnapshot(), initial)
   }
   assert.deepEqual(snapshots, [])
@@ -113,7 +113,7 @@ test('SD-0106 sender uses the same draft default at creation and on explicit res
     onValueChange: () => assert.fail('Input synchronization emitted a value change event'),
   })
   sender.subscribe(() => snapshots.push(sender.getSnapshot()))
-  sender.updateInputs({ value: undefined })
+  sender.patch({ value: undefined })
 
   const expected = { ...initial, disabled: true, canSubmit: false }
   assert.deepEqual(sender.getSnapshot(), expected)
@@ -143,7 +143,7 @@ test('SD-0107 sender converts primitive drafts at creation and during synchroniz
       onValueChange: () => assert.fail('Input synchronization emitted a value change event'),
     })
     // @ts-expect-error Exercise JavaScript string conversion.
-    sender.updateInputs({ value })
+    sender.patch({ value })
     assert.equal(sender.getSnapshot().value, expected)
   }
 })
@@ -169,7 +169,7 @@ test('SD-0108 sender converts primitive operation flags at creation and during s
     const created = createSender(flags)
     const updated = createSender()
     // @ts-expect-error Exercise JavaScript boolean conversion.
-    updated.updateInputs(flags)
+    updated.patch(flags)
 
     for (const sender of [created, updated]) {
       assert.equal(sender.getSnapshot().disabled, expected)

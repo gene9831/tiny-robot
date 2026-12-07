@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { createSender } from '../../src/sender/index.js'
-import type { SenderChange, SenderSnapshot } from '../../src/sender/index.js'
+import { createSender } from '../../src/sender/index'
+import type { SenderChange, SenderSnapshot } from '../../src/sender/index'
 
 test('synchronizing effective text notifies the store without a value event', () => {
   const values: string[] = []
   const sender = createSender({ onValueChange: () => assert.fail() })
   sender.subscribe(() => values.push(sender.getSnapshot().value))
-  sender.updateInputs({ value: 'accepted' })
+  sender.patch({ value: 'accepted' })
   assert.deepEqual(values, ['accepted'])
 })
 
@@ -56,7 +56,7 @@ test('subscriber reentry publishes the latest complete snapshot to other consume
   const sender = createSender()
   sender.subscribe(() => {
     const { value, submitDisabled } = sender.getSnapshot()
-    if (value && !submitDisabled) sender.updateInputs({ submitDisabled: true })
+    if (value && !submitDisabled) sender.patch({ submitDisabled: true })
   })
   sender.subscribe(() => snapshots.push(sender.getSnapshot()))
 
@@ -79,14 +79,14 @@ test('subscribing after a reentrant commit waits for a subsequent change', () =>
   const sender = createSender()
   const cancel = sender.subscribe(() => {
     cancel()
-    sender.updateInputs({ submitDisabled: true })
+    sender.patch({ submitDisabled: true })
     sender.subscribe(() => snapshots.push(sender.getSnapshot()))
   })
 
   sender.input('draft')
   assert.deepEqual(snapshots, [])
 
-  sender.updateInputs({ submitDisabled: false })
+  sender.patch({ submitDisabled: false })
   assert.deepEqual(snapshots, [
     {
       value: 'draft',

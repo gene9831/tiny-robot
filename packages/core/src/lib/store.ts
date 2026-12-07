@@ -1,4 +1,17 @@
-import type { ReadableStore } from './types.js'
+import type { ReadableStore } from './types'
+
+const callbackCauses = new WeakMap<object, readonly unknown[]>()
+
+/** Merge controller wrappers while preserving application-thrown values as causes. */
+export function createCallbackError(errors: readonly unknown[]): AggregateError {
+  const causes = errors.flatMap((error) => {
+    if (error !== null && typeof error === 'object') return callbackCauses.get(error) ?? [error]
+    return [error]
+  })
+  const aggregate = new AggregateError(causes, 'Controller callback failed')
+  callbackCauses.set(aggregate, causes)
+  return aggregate
+}
 
 function shallowEqual<Snapshot extends object>(left: Snapshot, right: Snapshot): boolean {
   const keys = Object.keys(left) as (keyof Snapshot)[]
@@ -107,7 +120,7 @@ export function createStore<Snapshot extends object>(initial: Snapshot) {
       eventBatches.length = 0
       publishing = false
     }
-    if (errors.length) throw new AggregateError(errors, 'Controller callback failed')
+    if (errors.length) throw createCallbackError(errors)
   }
 
   function destroy() {
