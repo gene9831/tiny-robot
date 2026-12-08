@@ -16,7 +16,8 @@
 
 | 文档 | 作用 |
 | --- | --- |
-| [组件设计与验收索引](./component-index.md) | 按组件查找 Core 设计和可执行验收 |
+| [浏览器框架适配最小契约](./component-framework-adapters.md) | 状态桥接、输入同步和生命周期 |
+| [组件设计与验收索引](./component-index.md) | 按组件查找 Core 设计、浏览器契约和可执行验收 |
 | [核心包说明](../../packages/core/README.md) | Core 包入口、维护规则与验证命令 |
 
 ### 待补充专题

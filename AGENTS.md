@@ -6,14 +6,14 @@
 
 - 目标是不绑定特定前端框架的组件体系，统一公共语义，通过共享行为、平台模块和适配机制连接各框架 UI。Vue、React、Angular 和原生 JavaScript 是首批验证入口，不是可接入框架的上限。
 - 设计与验证面向浏览器。非浏览器平台保留扩展边界，SSR、水合及各框架的具体兼容范围按专题确定，不能从“框架无关”推导为已经支持。
-- 通用设计文档集中在 `docs/spec-driven-development/`。共享内核原型位于 `packages/core/`。专业领域语义、数据层和既有 TinyRobot 产品迁移分别评估，不在本规范中展开。
+- 通用设计文档集中在 `docs/spec-driven-development/`。原型代码按职责分布在 `packages/core/`、`packages/web/`、`packages/vue/`、`packages/react/`、`packages/angular/`、`packages/vanilla/`，演示与浏览器验收在 `packages/cross-framework/`。专业领域语义、数据层和既有 TinyRobot 产品迁移分别评估，不在本规范中展开。
 - 讨论草案不自动授权实现、迁移或重构。当前任务只要求分析或审查时，先给出结论；已明确要求实现或修改时，在授权范围内推进，不重复索要相同授权。
 - 架构设计、原型实现、框架适配和正式产品能力分别判断。核心包验证不自动改变既有组件的 API、依赖或发布流程，也不据此改动 `docs/README.md`。
 - 本文件及仓库内引用应足以支持相关任务，不以个人全局 AGENTS.md、全局 agent、聊天记录或某台设备的缓存作为必要前提。个人配置可补充偏好；项目所需约定与技术依据应在仓库内有明确入口。
 
 ## 2. 阅读路径与任务路由
 
-首次了解设计时，按[Core 设计阅读顺序](docs/spec-driven-development/README.md#core-设计阅读顺序)阅读。
+首次了解设计时，按[Core 设计阅读顺序](docs/spec-driven-development/README.md#core-设计阅读顺序)阅读。涉及框架 UI 或浏览器接入时，继续阅读[框架适配最小契约](docs/spec-driven-development/component-framework-adapters.md)和[跨框架验证入口](packages/cross-framework/README.md)。
 
 已有上下文时按下面的任务路由阅读，不要求每次加载全部材料。
 
@@ -24,7 +24,9 @@
 | 讨论通用的规范驱动或描述文件驱动架构、职责分层、依赖方向、跨框架适配、AI 开发或交付流程 | [架构与开发体系总览](docs/spec-driven-development/cross-framework-component-architecture.md)，涉及组件语义时继续阅读[组件设计基础](docs/spec-driven-development/component-design-foundations.md) | 先理解整体架构、能力基础和开发方式，再按问题阅读详细补充；区分已明确范围、方案建议及待决问题 |
 | 讨论通用组件模型、行为契约、职责边界、状态所有权、受控模式或副作用 | [通用 UI 组件设计基础](docs/spec-driven-development/component-design-foundations.md) | 作为通用组件设计与评审的讨论基线；区分基础原则、建议约定和待决问题 |
 | 定义通用组件的输入形式、属性角色、状态所有权、默认值、事件、可选公开方法或场景验收 | [公共组件契约规范](docs/spec-driven-development/component-contract-standard.md)，概念与职责参照[组件设计基础](docs/spec-driven-development/component-design-foundations.md) | 分别核对声明形式、使用角色和状态权威来源；公开方法是可选接口。区分核心原则、推荐策略、组件须声明的选择与待决问题，不把语义示例名称当作已实现 API |
+| 实现前评审新组件，或变更现有组件的输入、输出、状态、命令和事件 | [component_contract_reviewer 指令](.codex/agents/component_contract_reviewer.toml)及[组件设计流程](packages/core/AGENTS.md#先设计后开发) | 依据公共规范做只读评审，明确归属、依据、调用方影响和最小验收场景。用户明确要求使用该 agent 或授权委派时调用，其余情况由主 agent 按同一规则评审 |
 | 实现或评审核心包的快照、订阅、输入同步及组件行为 | [共享内核最小协议](docs/spec-driven-development/component-core-protocol.md)，[核心包说明](packages/core/README.md)，[核心包维护规则](packages/core/AGENTS.md) | 公共协议维护控制器协作规则；从包 README 的索引进入各组件的契约，按需查看示例与验收。新增组件先设计、确认关键契约后开发，已有组件先读 `design.md`。公共机制与组件特有规则分别维护，具体要求见核心包规则 |
+| 实现或评审 Sender 的浏览器交互与接入 | [框架适配最小契约](docs/spec-driven-development/component-framework-adapters.md)，[组件设计与验收索引](docs/spec-driven-development/component-index.md)，[共享 Web 能力](packages/web/README.md)及[浏览器验证入口](packages/cross-framework/README.md) | 从适配文档核对状态桥接和生命周期，从组件浏览器契约核对自身 UI 与平台行为。按共享场景验证各实现的真实挂载 |
 | 设计通用组件描述文件、能力引用或代码生成规则 | 先读[架构与开发体系总览](docs/spec-driven-development/cross-framework-component-architecture.md)，再按问题读[组件设计基础](docs/spec-driven-development/component-design-foundations.md)及[公共组件契约规范](docs/spec-driven-development/component-contract-standard.md) | 先确认组件契约及可复用能力，再讨论描述格式；现有文档不代表 Schema 或生成方案已确定 |
 | 查找或补充探索中的公共规范、内核协议、平台能力、框架适配、样式、验证或开发工具设计 | [待补充专题](docs/spec-driven-development/README.md#待补充专题) | 先核对主题及状态；预留路径不是已有文档。当前任务要求补充时，再形成正文并同步目录与路由 |
 | 新增或实质性修改 TinyRobot 正式组件文档、相关 Demo 和 API 说明 | [TinyRobot 组件文档规范](docs/component-documentation-standard.md) | 按规范核对当前公开 API、实际行为与示例 |
@@ -38,7 +40,7 @@
 - **验证状态**：区分仅有设计、源码实现、类型与构建通过、核心行为通过和框架挂载通过。每一类证据只支持相应结论，不相互替代。
 - 设计文档依照实际依赖确定先后。正文引用已确立的上游规则，组件设计中的源码及验收链接按核心包维护规则组织。
 - 架构总览维护架构职责。探索目录 README 维护阅读顺序、专题目录及通用问答。[组件设计与验收索引](docs/spec-driven-development/component-index.md)按组件连接 Core 设计、浏览器契约及对应验收入口。[核心包 README](packages/core/README.md)提供包内导航和包级验证方式。
-- 公共规范维护跨组件约定，共享内核协议维护控制器协作规则。`packages/core/src/<component>/design.md` 维护组件的框架无关行为、内核接口和验收条件，并按需链接调用示例。组件浏览器契约维护浏览器中可观察的 UI、平台交互和框架接口映射。Web 能力和框架适配文档维护相应的接入机制，测试维护可执行验收。
+- 公共规范维护跨组件约定，共享内核协议维护控制器协作规则。`packages/core/src/<component>/design.md` 维护组件的框架无关行为、内核接口和验收条件，并按需链接调用示例。组件浏览器契约维护浏览器中可观察的 UI、平台交互和接口映射，并链接 `packages/web/src/<component>/contracts.ts` 中供各实现共同引用的公开类型。Web 能力和框架适配文档维护相应的接入机制，测试维护可执行验收。
 - 按独立阅读任务增设组件总览或专题文档，通过链接引用已有规则。预留路径表示待补充主题。组件覆盖范围或验收入口变化时，同步相关索引、链接及任务路由。
 - 组件描述表达契约及能力引用，工程能力基础提供实现与工具。不能从描述中出现某能力，推定共享内核、平台模块、框架适配或生成器已经存在。
 
@@ -55,11 +57,12 @@
 
 - `@opentiny/tiny-robot-core` 是 `packages/core/` 中的私有原型包。具体行为与接口以核心协议、包导出、README 和测试共同核对，不把原型版本视为发布承诺。
 - 内核实现框架无关状态与交互规则，不引入框架或 DOM 运行时依赖，不承担请求、持久化或应用流程。元素引用、事件绑定、焦点、测量、定位和渲染时机属于平台及框架连接的职责。
-- 状态转换、快照、订阅、有效输入同步、命令和销毁遵循共享内核协议。控制模式与回传由共享组件适配逻辑处理。共享内核命令不自动成为 UI 组件公开方法；共享实例的消费者只释放自己的订阅，销毁权归创建者。
+- 状态转换、快照、订阅、有效输入同步、命令和销毁遵循共享内核协议。可跨框架复用的控制模式与回传规则由 Core 的组件输入绑定处理。共享内核命令不自动成为 UI 组件公开方法；共享实例的消费者只释放自己的订阅，销毁权归创建者。
 - 新增核心组件通常复用现有公共协议。公共机制新增或改变时，评审适用范围和受影响组件，再同步协议。具体设计、实现与验收流程见[核心包维护规则](packages/core/AGENTS.md)。
 - 核心原型不等于完整 UI。不能用内核单元测试、Node.js 调用示例或包类型检查，宣称已经验证 React、Vue、Angular 挂载、键盘、焦点、无障碍、SSR 或水合。
 - 框架接入使用同一份行为实现，适配器处理响应式、输入输出与生命周期。若发现需要按框架复制业务规则，应先检查公共协议与适配边界。
-- 框架包互不依赖，各自依赖 Core 和 Web；框架运行时声明为 peer dependency。共享 CSS 显式导入，验证包的应用状态和测试接口不进入组件运行时。各包均为私有原型，不接入现有产品发布流程。
+- 各浏览器组件包互不依赖，分别依赖 Core 和 Web。Vue、React、Angular 的运行时声明为 peer dependency；Vanilla 使用浏览器 DOM。共享 CSS 显式导入，验证包的应用状态和测试接口不进入组件运行时。各包均为私有原型，不接入现有产品发布流程。
+- React 渲染读取已提交快照或进行纯派生，在提交阶段同步控制器。Vue、Angular 按对应输入生命周期同步。Sender 的原生编辑由 Web 连接管理，框架不得同时绑定另一套 textarea value 与 input/keydown；同步时机和实例所有权按适配契约处理。
 
 ## 6. 原型环境与验证
 
@@ -81,6 +84,10 @@ pnpm install --no-frozen-lockfile
 | 核心构建产物 | `pnpm --filter @opentiny/tiny-robot-core build`；检查 ESM、CommonJS 及声明文件 |
 | 单独检查类型 | 构建后执行 `pnpm --filter @opentiny/tiny-robot-core type-check`；消费端类型检查依赖生成的声明文件 |
 | 纯设计或说明调整 | 通读正文与差异，检查术语、支持状态、标题、相对链接、代码围栏及相邻阅读路径；不以无关产品测试代替内容审查 |
+| 框架或平台适配 | 在对应实现中增加真实挂载或浏览器场景，说明框架版本、入口、输入同步、资源清理及实际结果；不能只转述框架机制 |
+| Web 键盘策略 | `pnpm --filter @opentiny/tiny-robot-web test`；DOM、组合输入与选区由浏览器套件验证 |
+| 浏览器组件类型与构建 | 依次构建 Core、Web，再构建 Vue、React、Angular、Vanilla。各包执行 `type-check`，具体命令见[验证入口](packages/cross-framework/README.md) |
+| 浏览器交互与组合演示 | `pnpm --filter @opentiny/tiny-robot-cross-framework test`。生产构建和预览验收命令见验证入口。需 Playwright Chromium 及本机 4173/4174 端口 |
 
 - 新行为及缺陷修复采用先写验收测试、观察预期失败、实现及验证的过程；已有正确行为的新增测试可以作为覆盖，不制造失败来补流程。
 - 永久测试保护关键行为、稳定公共契约或重要回归，优先断言调用方实际得到的结果。拒绝无效操作、禁用不输出事件等稳定边界可以采用否定断言。
