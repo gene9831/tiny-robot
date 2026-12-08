@@ -27,6 +27,8 @@ function submit(submission: SenderSubmit) { content.value = submission.value }
 
 `Sender` 的 `value` 为字符串时采用受控模式，包括空字符串。`valueChange` 提供候选草稿，由应用回传有效值。省略 `value` 时以 `defaultValue` 初始化内部草稿，`valueChange` 提供实际变化。创建后值模式固定。`submitDisabled` 限制提交。提交会保留草稿，受控应用可以在 `@submit` 中回传空字符串以清空。使用 `primary-action="stop"` 切换主按钮，通过 `@stop` 接收停止意图。传入 `clearable` 后，Sender 在草稿非空且可编辑时显示清空按钮。
 
+用 `#header` 或 `#footer` 提供编辑框上方或操作区下方的内容。底部可以用 `#footer="{ value }"` 读取当前生效的草稿。 [具名插槽](../../docs/spec-driven-development/browser-component-contracts/sender.md#具名插槽)
+
 ## 订阅外部实例
 
 在 Vue `setup` 或作用域内调用 `useStoreSnapshot(store)`，传入内核的 `ReadableStore`，返回浅层快照 ref，公开类型将 `.value` 声明为只读。作用域释放时仅解除订阅；借用实例的销毁由创建者负责。组件内部创建的控制器及 DOM 编辑连接由组件释放。

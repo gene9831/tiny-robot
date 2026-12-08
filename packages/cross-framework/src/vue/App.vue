@@ -22,7 +22,10 @@ const state = useStoreSnapshot(props.scenario)
           @value-change="scenario.edit"
           @submit="scenario.submit"
           @stop="scenario.stop"
-        />
+        >
+          <template v-if="state.header" #header>{{ state.header }}</template>
+          <template v-if="state.footer" #footer>{{ state.footer }}</template>
+        </Sender>
       </section>
       <pre v-if="state.currentSubmission" data-demo="submission">{{ state.currentSubmission }}</pre>
       <p v-if="state.queue.length" role="status">已排队 {{ state.queue.length }} 条</p>

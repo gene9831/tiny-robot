@@ -29,13 +29,6 @@ test('可在各浏览器实现之间切换并返回', async ({ page }) => {
   await expect(page).toHaveURL((url) => url.pathname === '/react.html')
   await expect(navigation.getByRole('link', { name: 'React' })).toHaveAttribute('aria-current', 'page')
 
-  await navigation.getByRole('link', { name: 'Vanilla JS' }).click()
-  await expect(page).toHaveURL((url) => url.pathname === '/vanilla.html')
-  await expect(navigation.locator('[aria-current]')).toHaveText(['Vanilla JS'])
-
-  await page.goBack()
-  await expect(navigation.locator('[aria-current]')).toHaveText(['React'])
-
   await page.goBack()
   await expect(navigation.getByRole('link', { name: 'Vue' })).toHaveAttribute('aria-current', 'page')
 
@@ -51,7 +44,7 @@ async function events(page: Page) {
   return page.evaluate(() => window.fixture.getSnapshot().events)
 }
 
-for (const framework of ['vue', 'react', 'angular', 'vanilla']) {
+for (const framework of ['vue', 'react', 'angular']) {
   test.describe(framework, () => {
     async function open(page: Page, query = '') {
       await page.goto(`/${framework}.html?test&${query}`)
@@ -84,9 +77,10 @@ for (const framework of ['vue', 'react', 'angular', 'vanilla']) {
       await expect(input).toHaveAttribute('rows', '1')
       await expect(send).toHaveAttribute('type', 'button')
       await expect(send).toHaveAttribute('data-part', 'submit')
-      const actionsOffset = () => actions.evaluate((element) =>
-        element.getBoundingClientRect().top - element.parentElement!.getBoundingClientRect().top,
-      )
+      const actionsOffset = () =>
+        actions.evaluate(
+          (element) => element.getBoundingClientRect().top - element.parentElement!.getBoundingClientRect().top,
+        )
       const singleLineOffset = await actionsOffset()
       await input.focus()
       await input.fill('第一行\n第二行')
@@ -94,6 +88,48 @@ for (const framework of ['vue', 'react', 'angular', 'vanilla']) {
       await expect(input).toBeFocused()
       await input.fill('短句')
       await expect.poll(actionsOffset).toBe(singleLineOffset)
+    })
+
+    test('Sender 只渲染已提供的具名插槽并保留编辑框', async ({ page }) => {
+      await open(page, 'initial=草稿文本')
+      const input = page.getByRole('textbox', { name: '消息', exact: true })
+      const sender = page.locator('.tr-sender').filter({ has: input })
+      const header = sender.locator('[data-part="header"]')
+      const footer = sender.locator('[data-part="footer"]')
+      const actions = sender.locator('[data-part="actions"]')
+      await expect(input).toHaveValue('草稿文本')
+      await expect(header).toHaveCount(0)
+      await expect(footer).toHaveCount(0)
+
+      await input.focus()
+      await input.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(1, 3))
+      const editor = await input.elementHandle()
+      await update(page, { header: '消息标题', footer: '消息补充说明' })
+      await expect(header).toHaveText('消息标题')
+      await expect(footer).toHaveText('消息补充说明')
+      await expect(header).toBeVisible()
+      await expect(footer).toBeVisible()
+      const bounds = await Promise.all([
+        header.boundingBox(),
+        input.boundingBox(),
+        actions.boundingBox(),
+        footer.boundingBox(),
+      ])
+      const [top, draft, buttons, bottom] = bounds
+      expect(top!.y + top!.height).toBeLessThanOrEqual(draft!.y)
+      expect(bottom!.y).toBeGreaterThanOrEqual(Math.max(draft!.y + draft!.height, buttons!.y + buttons!.height))
+
+      await update(page, { header: '新标题', footer: '' })
+      await expect(header).toHaveText('新标题')
+      await expect(footer).toHaveCount(0)
+      await update(page, { header: '' })
+      await expect(header).toHaveCount(0)
+      await expect(input).toHaveValue('草稿文本')
+      await expect(input).toBeFocused()
+      expect(await input.evaluate((element, previous) => element === previous, editor)).toBe(true)
+      expect(
+        await input.evaluate((element: HTMLTextAreaElement) => [element.selectionStart, element.selectionEnd]),
+      ).toEqual([1, 3])
     })
 
     test('Sender 非受控提交读取同一轮交互中生效的草稿', async ({ page }) => {

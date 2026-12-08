@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createSenderBinding } from '@opentiny/tiny-robot-core'
-import type { SenderEvents, SenderProps as SenderBrowserProps } from '@opentiny/tiny-robot-web'
+import type { SenderEvents, SenderProps as SenderBrowserProps, SenderSlotArgs } from '@opentiny/tiny-robot-web'
 import { useStoreSnapshot } from '../adapter'
 import { SenderTextarea, type SenderTextareaHandle } from './SenderTextarea'
 
@@ -8,10 +8,20 @@ type SenderListeners = {
   [Event in keyof SenderEvents as `on${Capitalize<Event>}`]?: ((...args: SenderEvents[Event]) => void) | undefined
 }
 
-export interface SenderProps extends SenderBrowserProps, SenderListeners {}
+type SenderSlotProps = {
+  header?: ReactNode
+  footer?: ReactNode | ((...args: SenderSlotArgs['footer']) => ReactNode)
+}
+
+export interface SenderProps extends SenderBrowserProps, SenderListeners, SenderSlotProps {}
+
+function renderSlot(part: keyof SenderSlotArgs, content: ReactNode) {
+  if (content == null || content === '' || typeof content === 'boolean') return null
+  return <div data-part={part}>{content}</div>
+}
 
 export function Sender(props: SenderProps) {
-  const { onStop, clearable, primaryAction, label, placeholder } = props
+  const { onStop, clearable, primaryAction, label, placeholder, header, footer } = props
   const [controller] = useState(() => createSenderBinding(props))
   const snapshot = useStoreSnapshot(controller)
   const textarea = useRef<SenderTextareaHandle>(null)
@@ -22,6 +32,7 @@ export function Sender(props: SenderProps) {
 
   return (
     <div className="tr-sender" data-layout="auto">
+      {renderSlot('header', header)}
       <SenderTextarea
         ref={textarea}
         controller={controller}
@@ -57,6 +68,7 @@ export function Sender(props: SenderProps) {
           </button>
         )}
       </div>
+      {renderSlot('footer', typeof footer === 'function' ? footer({ value: snapshot.value }) : footer)}
     </div>
   )
 }

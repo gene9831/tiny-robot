@@ -16,7 +16,6 @@
               <option value="vue">Vue</option>
               <option value="react" selected>React</option>
               <option value="angular">Angular</option>
-              <option value="vanilla">Vanilla JS</option>
             </select>
           </label>
         </header>
@@ -61,6 +60,12 @@
                 <legend>编辑区</legend>
                 <label>输入框名称 <input name="label" value="消息" /></label>
                 <label>占位文本 <input name="placeholder" value="输入消息…" /></label>
+              </fieldset>
+              <fieldset>
+                <legend>插槽</legend>
+                <label>头部内容 <input name="header" /></label>
+                <label>底部内容 <input name="footer" /></label>
+                <label><input name="showCharacterCount" type="checkbox" />底部显示字数</label>
               </fieldset>
             </form>
           </aside>

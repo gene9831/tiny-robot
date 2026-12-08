@@ -1,7 +1,7 @@
 import '@angular/compiler'
 import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
-import { Sender, signalFromStore } from '@opentiny/tiny-robot-angular'
+import { Sender, SenderFooter, signalFromStore } from '@opentiny/tiny-robot-angular'
 import { createScenario } from './scenario.js'
 import { getDemoMount } from './shadow-mount.js'
 import pageStyles from '/src/page.css?inline'
@@ -22,7 +22,7 @@ class Borrowed {
 @Component({
   selector: '#app',
   standalone: true,
-  imports: [Sender, Borrowed],
+  imports: [Sender, SenderFooter, Borrowed],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main>
@@ -38,7 +38,14 @@ class Borrowed {
           (valueChange)="scenario.edit($event)"
           (submit)="scenario.submit($event)"
           (stop)="scenario.stop()"
-        />
+        >
+          @if (state().header) {
+            <ng-template #senderHeader>{{ state().header }}</ng-template>
+          }
+          @if (state().footer) {
+            <ng-template trSenderFooter>{{ state().footer }}</ng-template>
+          }
+        </tr-sender>
         @if (state().currentSubmission) {
           <pre data-demo="submission">{{ state().currentSubmission }}</pre>
         }

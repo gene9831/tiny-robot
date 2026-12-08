@@ -2,7 +2,7 @@ import { expect, test as base } from '@playwright/test'
 
 export { expect }
 
-const senderPages = ['/angular.html', '/react.html', '/sender.html', '/vanilla.html', '/vue.html']
+const senderPages = ['/angular.html', '/react.html', '/sender.html', '/vue.html']
 
 export const test = base.extend<{ shadowMount: void }>({
   shadowMount: [

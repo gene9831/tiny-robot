@@ -42,7 +42,7 @@
 
 - 通用 UI 组件及其跨框架开发体系，不绑定具体项目的目录、依赖或现有实现。
 - 数据层、专业领域规则及项目改造方案不在当前范围内。
-- 当前设计与验证面向浏览器中的 Web 组件及其交互实现；首批采用 Vue、React、Angular 和原生 JavaScript，其他框架可通过适配接入。
+- 当前设计与验证面向浏览器中的 Web 组件及其交互实现；当前采用 Vue、React 和 Angular，其他框架可通过适配接入。
 - 非浏览器平台仅保留扩展边界，不设计 React Native 等非 DOM 平台的具体实现，也不承诺支持；Web 组件的 SSR 与水合要求仍需确定。
 
 ## 常见问题
@@ -55,9 +55,9 @@
 
 ### 跨框架目标是否只包含 Vue、React、Angular？
 
-目标是通过框架无关的共享内核、统一契约及适配机制接入不同前端框架，并支持原生 JavaScript。首批验证采用浏览器中的 Vue、React、Angular 和原生 JavaScript。
+目标是通过框架无关的共享内核、统一契约及适配机制接入不同前端框架。当前在浏览器中验证 Vue、React 和 Angular。
 
-其他框架可以补充面向浏览器的适配和 UI 实现，复用共享行为。当前 Sender 原型为 Vue、React、Angular 和原生 JavaScript 提供共同的浏览器验收场景。运行方式与验收范围见[浏览器验证入口](../../packages/cross-framework/README.md)。
+其他框架可以补充面向浏览器的适配和 UI 实现，复用共享行为。当前 Sender 原型为 Vue、React 和 Angular 提供共同的浏览器验收场景。运行方式与验收范围见[浏览器验证入口](../../packages/cross-framework/README.md)。
 
 详见[总览](./cross-framework-component-architecture.md)第 1、4.4、7 节。
 

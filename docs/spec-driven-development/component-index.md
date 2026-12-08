@@ -8,4 +8,4 @@
 
 Store 的使用条件、状态所有权与同步时机见[框架适配契约](./component-framework-adapters.md)。实测数据与复跑命令见[纯 React 与 Store 性能对照](../../packages/cross-framework/benchmarks/sender-store/README.md)。
 
-Core 测试的运行方式见[核心包说明](../../packages/core/README.md#运行与验证)。Sender 的框架原型共用[浏览器验收用例](../../packages/cross-framework/test/components.spec.ts)，运行方式和验证范围见 [四端浏览器验收入口](../../packages/cross-framework/README.md#环境与命令)。
+Core 测试的运行方式见[核心包说明](../../packages/core/README.md#运行与验证)。Sender 的框架原型共用[浏览器验收用例](../../packages/cross-framework/test/components.spec.ts)，运行方式和验证范围见 [三端浏览器验收入口](../../packages/cross-framework/README.md#环境与命令)。

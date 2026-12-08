@@ -1,6 +1,6 @@
 # Angular 纯文本组件原型
 
-`@opentiny/tiny-robot-angular` 提供 standalone `Sender` 及 `signalFromStore`。这是浏览器客户端原型，使用 Angular 20.3.35；SSR、水合与其他 Angular 版本尚未验证。
+`@opentiny/tiny-robot-angular` 提供 standalone `Sender`、底部模板指令 `SenderFooter` 及 `signalFromStore`。这是浏览器客户端原型，使用 Angular 20.3.35；SSR、水合与其他 Angular 版本尚未验证。
 
 ## 最小用法
 
@@ -58,6 +58,8 @@ void bootstrapApplication(App, { providers: [provideZonelessChangeDetection()] }
 
 原生 textarea 编辑和输入法协调由共享 Web 连接处理；Enter 提交、Shift+Enter 换行，组合输入期间不提交。组件销毁时释放自己创建的控制器和 DOM 监听。
 
+在 `tr-sender` 的直接内容子级声明 `<ng-template #senderHeader>` 或 `<ng-template trSenderFooter>`，分别在编辑框上方和操作区下方渲染。使用底部模板时，把 `SenderFooter` 加入宿主组件的 `imports`，然后用 `let-value="value"` 读取当前生效的草稿，类型为 `string`。用 `@if` 包住模板声明可动态添加或撤回对应区域。 [具名插槽](../../docs/spec-driven-development/browser-component-contracts/sender.md#具名插槽)
+
 ## 读取外部 Store
 
 在 Angular 注入上下文中调用 `signalFromStore(store)`，得到只读 `Signal<Snapshot>`；也可以显式传入该消费者的 `DestroyRef`。`store` 只需要实现内核 `ReadableStore` 的 `getSnapshot()` 与 `subscribe(listener)`。
@@ -89,4 +91,4 @@ export class Preview implements OnInit {
 
 组件源码按 `src/<component>/` 分目录。简单模板保留在 `@Component` 的 `template` 中，见 [Sender](./src/sender/sender.ts)。模板需要独立维护时，将 HTML 放在同一组件目录，使用 `templateUrl` 引用。
 
-在仓库根目录执行 `pnpm --filter @opentiny/tiny-robot-angular build` 与 `pnpm --filter @opentiny/tiny-robot-angular type-check`，使用 Angular AOT 编译及严格模板检查。普通 Angular 工程由其构建工具的 Angular Linker 处理依赖的部分编译产物。本仓库的 Angular 库与独立演示由 `ngc` 完整 AOT 编译，Sender Playground 的 Angular 接入代码由 Vite 转译。验证入口加载 `@angular/compiler` 处理未经 Linker 处理的 Angular vendor 产物。真实挂载与共享场景验收入口见[跨框架验证包](../cross-framework/README.md)。
+在仓库根目录执行 `pnpm --filter @opentiny/tiny-robot-angular build` 与 `pnpm --filter @opentiny/tiny-robot-angular type-check`，使用 Angular AOT 编译及严格模板检查。普通 Angular 工程由其构建工具的 Angular Linker 处理依赖的部分编译产物。本仓库的 Angular 库与独立演示由 `ngc` 完整 AOT 编译，Sender Playground 的 Angular 接入代码由 Vite 转译。Playground 加载 `@angular/compiler` 编译预览组件模板，并处理未经 Linker 处理的 Angular vendor 产物。真实挂载与共享场景验收入口见[跨框架验证包](../cross-framework/README.md)。

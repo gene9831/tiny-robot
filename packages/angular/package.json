@@ -25,12 +25,14 @@
   },
   "devDependencies": {
     "typescript": "5.9.3",
+    "@angular/common": "20.3.35",
     "@angular/core": "20.3.35",
     "@angular/compiler": "20.3.35",
     "@angular/compiler-cli": "20.3.35",
     "rxjs": "7.8.2"
   },
   "peerDependencies": {
+    "@angular/common": "20.3.35",
     "@angular/core": "20.3.35"
   },
   "sideEffects": false

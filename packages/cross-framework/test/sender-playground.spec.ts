@@ -21,7 +21,7 @@ test('Sender Playground 通过共享导航往返框架演示', async ({ page }) 
   const playground = navigation.getByRole('link', { name: 'Sender Playground' })
   const vue = navigation.getByRole('link', { name: 'Vue' })
 
-  await expect(navigation.getByRole('link')).toHaveText(['Sender Playground', 'Vue', 'React', 'Angular', 'Vanilla JS'])
+  await expect(navigation.getByRole('link')).toHaveText(['Sender Playground', 'Vue', 'React', 'Angular'])
   await expect(navigation.locator('[aria-current="page"]')).toHaveText(['Sender Playground'])
   await vue.click()
   await expect(page).toHaveURL((url) => url.pathname === '/vue.html')
@@ -31,7 +31,7 @@ test('Sender Playground 通过共享导航往返框架演示', async ({ page }) 
   await expect(playground).toHaveAttribute('aria-current', 'page')
 })
 
-test('Sender Playground 切换框架时沿用配置和受控草稿', async ({ page }) => {
+test('Sender Playground 切换框架时沿用配置、受控草稿和插槽内容', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Sender Playground' }).click()
   const framework = page.getByLabel('预览框架')
@@ -42,9 +42,12 @@ test('Sender Playground 切换框架时沿用配置和受控草稿', async ({ pa
   await page.getByLabel('占位文本').fill('输入问题')
   await page.getByLabel('禁用提交').check()
   await page.getByLabel('启用清空按钮').check()
+  await page.getByLabel('头部内容').fill('消息标题')
+  const footer = page.getByLabel('底部内容')
+  await footer.fill('消息说明')
 
   const draft = preview.getByRole('textbox', { name: '问题', exact: true })
-  for (const name of ['Vue', 'Angular', 'Vanilla JS', 'React']) {
+  for (const name of ['Vue', 'Angular', 'React']) {
     const previous = await draft.elementHandle()
     await framework.selectOption({ label: name })
     await expect(draft).toHaveValue('共享草稿')
@@ -52,6 +55,12 @@ test('Sender Playground 切换框架时沿用配置和受控草稿', async ({ pa
     await expect(draft).toHaveAttribute('placeholder', '输入问题')
     await expect(preview.getByRole('button', { name: '发送' })).toBeDisabled()
     await expect(preview.getByRole('button', { name: '清空' })).toBeEnabled()
+    await expect(preview.locator('[data-part="header"]')).toHaveText('消息标题')
+    const footerPart = preview.locator('[data-part="footer"]')
+    await expect(footerPart).toHaveText('消息说明')
+    await footer.clear()
+    await expect(footerPart).toHaveCount(0)
+    await footer.fill('消息说明')
   }
 
   await page.getByLabel('禁用提交').uncheck()
@@ -71,7 +80,7 @@ test('Sender Playground 切换框架时沿用配置和受控草稿', async ({ pa
   await expect(page).toHaveURL((url) => url.pathname === '/sender.html')
 })
 
-for (const framework of ['Vue', 'React', 'Angular', 'Vanilla JS']) {
+for (const framework of ['Vue', 'React', 'Angular']) {
   test.describe(framework, () => {
     test('Sender 配置面板控制候选回传、外部值和提交清空', async ({ page }) => {
       await openPlayground(page, framework)
@@ -79,21 +88,29 @@ for (const framework of ['Vue', 'React', 'Angular', 'Vanilla JS']) {
       const external = page.getByLabel('外部 value')
       const policy = page.getByLabel('编辑回传')
       const log = page.getByRole('list', { name: '事件记录' })
+      await page.getByLabel('底部显示字数').check()
+      const footer = page.locator('#sender-preview [data-part="footer"]')
+      await expect(footer).toHaveText('字数 0')
+      await page.getByLabel('底部内容').fill('草稿')
       await external.fill('A')
       await expect(draft).toHaveValue('A')
+      await expect(footer).toHaveText('草稿 · 字数 1')
       await expect(log.getByRole('listitem')).toHaveCount(0)
       await policy.selectOption('reject')
       await draft.fill('AB')
       await expect(draft).toHaveValue('A')
+      await expect(footer).toHaveText('草稿 · 字数 1')
       await draft.press('Enter')
       await expect(log.getByRole('listitem')).toHaveCount(2)
       await expect(log.getByRole('listitem').last()).toContainText('"value":"A"')
       await policy.selectOption('uppercase')
-      await draft.fill('abc')
-      await expect(draft).toHaveValue('ABC')
+      await draft.fill('ß')
+      await expect(draft).toHaveValue('SS')
+      await expect(footer).toHaveText('草稿 · 字数 2')
       await page.getByLabel('提交后清空').check()
       await page.getByRole('button', { name: '发送', exact: true }).click()
       await expect(draft).toHaveValue('')
+      await expect(footer).toHaveText('草稿 · 字数 0')
       await expect(log.getByRole('listitem')).toHaveCount(4)
     })
 
@@ -101,9 +118,12 @@ for (const framework of ['Vue', 'React', 'Angular', 'Vanilla JS']) {
       await openPlayground(page, framework)
       await page.getByLabel('值模式').selectOption('uncontrolled')
       const draft = page.getByRole('textbox', { name: '消息', exact: true })
-      await draft.fill('原稿')
+      await page.getByLabel('底部显示字数').check()
+      const footer = page.locator('#sender-preview [data-part="footer"]')
+      await draft.fill('原🙂稿')
+      await expect(footer).toHaveText('字数 3')
       await page.getByLabel('初始 defaultValue').fill('新初值')
-      await expect(draft).toHaveValue('原稿')
+      await expect(draft).toHaveValue('原🙂稿')
       await page.getByRole('button', { name: '重新初始化' }).click()
       await expect(draft).toHaveValue('新初值')
       await draft.press('Enter')
@@ -117,10 +137,16 @@ for (const framework of ['Vue', 'React', 'Angular', 'Vanilla JS']) {
       await expect(clear).toBeEnabled()
       await clear.click()
       await expect(draft).toHaveValue('')
+      await expect(footer).toHaveText('字数 0')
+      await page.getByLabel('底部显示字数').uncheck()
+      await expect(footer).toHaveCount(0)
       await expect(clear).toHaveCount(0)
       await page.getByLabel('输入框名称').fill('提问')
       await page.getByLabel('占位文本').fill('请输入提问')
-      await expect(page.getByRole('textbox', { name: '提问', exact: true })).toHaveAttribute('placeholder', '请输入提问')
+      await expect(page.getByRole('textbox', { name: '提问', exact: true })).toHaveAttribute(
+        'placeholder',
+        '请输入提问',
+      )
       await page.getByLabel('禁用组件').check()
       await expect(page.getByRole('textbox', { name: '提问', exact: true })).toBeDisabled()
       await page.getByLabel('主按钮显示停止').check()
@@ -144,7 +170,9 @@ test('Sender 非受控原生输入后立即提交本次草稿', async ({ page })
   await draft.evaluate((element: HTMLTextAreaElement) => {
     element.value = '  新草稿  '
     element.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }))
-    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true }))
+    element.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true }),
+    )
   })
 
   await expect(draft).toHaveValue('  新草稿  ')

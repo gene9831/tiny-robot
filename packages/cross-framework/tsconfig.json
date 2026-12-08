@@ -15,14 +15,12 @@
     "strict": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "allowJs": true,
     "experimentalDecorators": true,
     "noEmit": true
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",
-    "src/vanilla.js",
     "src/**/*.vue",
     "test/**/*.ts",
     "*.config.ts"

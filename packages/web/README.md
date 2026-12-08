@@ -5,7 +5,7 @@
 
 ## Sender
 
-[组件契约](./src/sender/contracts.ts)定义浏览器组件共用的属性和事件类型。[编辑连接](./src/sender/editor.ts)负责 textarea 原生交互。组件输入、控制模式和快照由 [Core Sender 绑定](../core/src/sender/design.md#组件输入绑定)处理。
+[组件契约](./src/sender/contracts.ts)定义浏览器组件共用的属性、事件和插槽参数类型。[编辑连接](./src/sender/editor.ts)负责 textarea 原生交互。组件输入、控制模式和快照由 [Core Sender 绑定](../core/src/sender/design.md#组件输入绑定)处理。
 
 ### 文本输入连接
 
@@ -31,4 +31,4 @@ import '@opentiny/tiny-robot-web/styles.css'
 
 Vite 库模式构建 Web 包主入口，tsdown 为该入口生成类型声明。包内相对 TypeScript 导入可以省略扩展名。Core 由使用方通过包依赖解析，共享样式继续从 `/styles.css` 导入。
 
-仓库根目录执行 `pnpm --filter @opentiny/tiny-robot-web test`，构建 Web 包、检查测试类型，并用 Vitest 验证 Sender 的键盘策略。真实 DOM、组合事件、光标和资源清理由 [四端浏览器验收](../cross-framework/README.md#环境与命令)覆盖。
+仓库根目录执行 `pnpm --filter @opentiny/tiny-robot-web test`，构建 Web 包、检查测试类型，并用 Vitest 验证 Sender 的键盘策略。真实 DOM、组合事件、光标和资源清理由 [三端浏览器验收](../cross-framework/README.md#环境与命令)覆盖。

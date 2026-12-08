@@ -2,9 +2,7 @@ import { createSender, type ReadableStore, type SenderChange, type SenderSubmit 
 import type { SenderPrimaryAction } from '@opentiny/tiny-robot-web'
 
 export type ScenarioEvent =
-  | ({ type: 'request' | 'change' } & SenderChange)
-  | { type: 'submit'; value: string }
-  | { type: 'stop' }
+  ({ type: 'request' | 'change' } & SenderChange) | { type: 'submit'; value: string } | { type: 'stop' }
 
 export interface ScenarioState {
   value: string | undefined
@@ -13,6 +11,8 @@ export interface ScenarioState {
   submitDisabled: boolean
   primaryAction: SenderPrimaryAction
   clearable: boolean
+  header: string
+  footer: string
   queue: readonly string[]
   currentSubmission: string
   active: boolean
@@ -32,6 +32,8 @@ export function createScenario(search = window.location.search) {
     submitDisabled: false,
     primaryAction: 'submit',
     clearable: false,
+    header: '',
+    footer: '',
     queue: [],
     currentSubmission: '',
     active: true,
@@ -42,10 +44,9 @@ export function createScenario(search = window.location.search) {
   const listeners = new Set<(snapshot: ScenarioState) => void>()
   const borrowed = createSender({ value: '外部实例' })
   function subscribe<Selected>(
-    ...args: [listener: (snapshot: ScenarioState) => void] | [
-      selector: (snapshot: ScenarioState) => Selected,
-      listener: (value: Selected, previousValue: Selected) => void,
-    ]
+    ...args:
+      | [listener: (snapshot: ScenarioState) => void]
+      | [selector: (snapshot: ScenarioState) => Selected, listener: (value: Selected, previousValue: Selected) => void]
   ) {
     let notify: (snapshot: ScenarioState) => void
     if (args.length === 1) {

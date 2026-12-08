@@ -1,10 +1,10 @@
 import { Component } from '@angular/core'
-import { Sender } from '@opentiny/tiny-robot-angular'
+import { Sender, SenderFooter } from '@opentiny/tiny-robot-angular'
 import type { SenderEvents, SenderProps } from '@opentiny/tiny-robot-web'
 
 @Component({
   selector: 'tr-component-contracts',
-  imports: [Sender],
+  imports: [Sender, SenderFooter],
   template: `
     <tr-sender />
     <tr-sender
@@ -19,7 +19,10 @@ import type { SenderEvents, SenderProps } from '@opentiny/tiny-robot-web'
       (valueChange)="listeners.valueChange($event)"
       (submit)="listeners.submit($event)"
       (stop)="stop($event)"
-    />
+    >
+      <ng-template #senderHeader>消息标题</ng-template>
+      <ng-template trSenderFooter let-value="value">{{ footer(value) }}</ng-template>
+    </tr-sender>
   `,
 })
 export class ComponentContracts {
@@ -28,6 +31,10 @@ export class ComponentContracts {
     valueChange: () => {},
     submit: () => {},
     stop: () => {},
+  }
+
+  protected footer(value: string): string {
+    return `字数 ${Array.from(value).length}`
   }
 
   protected stop(_event: void): void {

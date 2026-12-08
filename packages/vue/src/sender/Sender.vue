@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { createSenderBinding } from '@opentiny/tiny-robot-core'
-import type { SenderEvents, SenderProps } from '@opentiny/tiny-robot-web'
-import { onScopeDispose, useTemplateRef, watch } from 'vue'
+import type { SenderEvents, SenderProps, SenderSlotArgs } from '@opentiny/tiny-robot-web'
+import { onScopeDispose, useTemplateRef, watch, type VNodeChild } from 'vue'
 import { useStoreSnapshot } from '../adapter'
 import SenderTextarea from './SenderTextarea.vue'
 
@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<SenderProps>(), {
 })
 
 const emit = defineEmits<SenderEvents>()
+defineSlots<{ [Slot in keyof SenderSlotArgs]?: (...args: SenderSlotArgs[Slot]) => VNodeChild }>()
 
 const readInputs = () => ({
   value: props.value,
@@ -42,6 +43,7 @@ function stop() {
 
 <template>
   <div class="tr-sender" data-layout="auto">
+    <div v-if="$slots.header" data-part="header"><slot name="header" /></div>
     <SenderTextarea
       ref="textarea"
       :controller="controller"
@@ -65,5 +67,6 @@ function stop() {
         发送
       </button>
     </div>
+    <div v-if="$slots.footer" data-part="footer"><slot name="footer" :value="snapshot.value" /></div>
   </div>
 </template>

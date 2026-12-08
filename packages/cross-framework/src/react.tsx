@@ -32,6 +32,8 @@ function App() {
           submitDisabled={state.submitDisabled}
           primaryAction={state.primaryAction}
           clearable={state.clearable}
+          header={state.header}
+          footer={state.footer}
           onValueChange={scenario.edit}
           onSubmit={scenario.submit}
           onStop={scenario.stop}

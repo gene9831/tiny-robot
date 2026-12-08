@@ -23,3 +23,10 @@ export interface SenderEvents {
   submit: [submission: SenderSubmit]
   stop: []
 }
+
+/** Sender 具名插槽及其渲染参数。两个插槽均可省略，空元组表示不传递上下文。 */
+export interface SenderSlotArgs {
+  header: []
+  /** 当前生效的草稿。受控模式下由应用回传，非受控模式下由组件更新。 */
+  footer: [context: { readonly value: string }]
+}

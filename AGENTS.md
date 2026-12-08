@@ -4,9 +4,9 @@
 
 ## 1. 目标与范围
 
-- 目标是不绑定特定前端框架的组件体系，统一公共语义，通过共享行为、平台模块和适配机制连接各框架 UI。Vue、React、Angular 和原生 JavaScript 是首批验证入口，不是可接入框架的上限。
+- 目标是不绑定特定前端框架的组件体系，统一公共语义，通过共享行为、平台模块和适配机制连接各框架 UI。当前使用 Vue、React 和 Angular 验证。
 - 设计与验证面向浏览器。非浏览器平台保留扩展边界，SSR、水合及各框架的具体兼容范围按专题确定，不能从“框架无关”推导为已经支持。
-- 通用设计文档集中在 `docs/spec-driven-development/`。原型代码按职责分布在 `packages/core/`、`packages/web/`、`packages/vue/`、`packages/react/`、`packages/angular/`、`packages/vanilla/`，演示与浏览器验收在 `packages/cross-framework/`。专业领域语义、数据层和既有 TinyRobot 产品迁移分别评估，不在本规范中展开。
+- 通用设计文档集中在 `docs/spec-driven-development/`。原型代码按职责分布在 `packages/core/`、`packages/web/`、`packages/vue/`、`packages/react/`和 `packages/angular/`，演示与浏览器验收在 `packages/cross-framework/`。专业领域语义、数据层和既有 TinyRobot 产品迁移分别评估，不在本规范中展开。
 - 讨论草案不自动授权实现、迁移或重构。当前任务只要求分析或审查时，先给出结论；已明确要求实现或修改时，在授权范围内推进，不重复索要相同授权。
 - 架构设计、原型实现、框架适配和正式产品能力分别判断。核心包验证不自动改变既有组件的 API、依赖或发布流程，也不据此改动 `docs/README.md`。
 - 本文件及仓库内引用应足以支持相关任务，不以个人全局 AGENTS.md、全局 agent、聊天记录或某台设备的缓存作为必要前提。个人配置可补充偏好；项目所需约定与技术依据应在仓库内有明确入口。
@@ -61,7 +61,7 @@
 - 新增核心组件通常复用现有公共协议。公共机制新增或改变时，评审适用范围和受影响组件，再同步协议。具体设计、实现与验收流程见[核心包维护规则](packages/core/AGENTS.md)。
 - 核心原型不等于完整 UI。不能用内核单元测试、Node.js 调用示例或包类型检查，宣称已经验证 React、Vue、Angular 挂载、键盘、焦点、无障碍、SSR 或水合。
 - 框架接入使用同一份行为实现，适配器处理响应式、输入输出与生命周期。若发现需要按框架复制业务规则，应先检查公共协议与适配边界。
-- 各浏览器组件包互不依赖，分别依赖 Core 和 Web。Vue、React、Angular 的运行时声明为 peer dependency；Vanilla 使用浏览器 DOM。共享 CSS 显式导入，验证包的应用状态和测试接口不进入组件运行时。各包均为私有原型，不接入现有产品发布流程。
+- 各浏览器组件包互不依赖，分别依赖 Core 和 Web。Vue、React 和 Angular 的运行时声明为 peer dependency。共享 CSS 显式导入，验证包的应用状态和测试接口不进入组件运行时。各包均为私有原型，不接入现有产品发布流程。
 - React 渲染读取已提交快照或进行纯派生，在提交阶段同步控制器。Vue、Angular 按对应输入生命周期同步。Sender 的原生编辑由 Web 连接管理，框架不得同时绑定另一套 textarea value 与 input/keydown；同步时机和实例所有权按适配契约处理。
 
 ## 6. 原型环境与验证
@@ -86,7 +86,7 @@ pnpm install --no-frozen-lockfile
 | 纯设计或说明调整 | 通读正文与差异，检查术语、支持状态、标题、相对链接、代码围栏及相邻阅读路径；不以无关产品测试代替内容审查 |
 | 框架或平台适配 | 在对应实现中增加真实挂载或浏览器场景，说明框架版本、入口、输入同步、资源清理及实际结果；不能只转述框架机制 |
 | Web 键盘策略 | `pnpm --filter @opentiny/tiny-robot-web test`；DOM、组合输入与选区由浏览器套件验证 |
-| 浏览器组件类型与构建 | 依次构建 Core、Web，再构建 Vue、React、Angular、Vanilla。各包执行 `type-check`，具体命令见[验证入口](packages/cross-framework/README.md) |
+| 浏览器组件类型与构建 | 依次构建 Core、Web，再构建 Vue、React 和 Angular。各包执行 `type-check`，具体命令见[验证入口](packages/cross-framework/README.md) |
 | 浏览器交互与组合演示 | `pnpm --filter @opentiny/tiny-robot-cross-framework test`。生产构建和预览验收命令见验证入口。需 Playwright Chromium 及本机 4173/4174 端口 |
 
 - 新行为及缺陷修复采用先写验收测试、观察预期失败、实现及验证的过程；已有正确行为的新增测试可以作为覆盖，不制造失败来补流程。

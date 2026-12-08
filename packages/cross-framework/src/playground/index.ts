@@ -1,15 +1,14 @@
-import type { SenderEvents, SenderProps } from '@opentiny/tiny-robot-web'
+import type { SenderEvents } from '@opentiny/tiny-robot-web'
 import '@opentiny/tiny-robot-web/styles.css'
 import senderStyles from '@opentiny/tiny-robot-web/styles.css?inline'
 import { getDemoMount } from '../shadow-mount'
 import './playground.css'
 import pageStyles from './playground.css?inline'
-import type { SenderPreview } from './types'
+import type { SenderPreview, SenderPreviewOptions } from './types'
 
 const loadPreview = {
   angular: () => import('./angular'),
   react: () => import('./react'),
-  vanilla: () => import('./vanilla'),
   vue: () => import('./vue'),
 }
 
@@ -42,19 +41,26 @@ const clearable = field<HTMLInputElement>('clearable')
 const stop = field<HTMLInputElement>('stop')
 const label = field<HTMLInputElement>('label')
 const placeholder = field<HTMLInputElement>('placeholder')
+const header = field<HTMLInputElement>('header')
+const footer = field<HTMLInputElement>('footer')
+const showCharacterCount = field<HTMLInputElement>('showCharacterCount')
 
 let activePreview: SenderPreview | undefined
 
-function readProps(): SenderProps {
+function readOptions(): SenderPreviewOptions {
   return {
-    value: mode.value === 'controlled' ? value.value : undefined,
-    defaultValue: defaultValue.value,
-    disabled: disabled.checked,
-    submitDisabled: submitDisabled.checked,
-    clearable: clearable.checked,
-    primaryAction: stop.checked ? 'stop' : 'submit',
-    label: label.value,
-    placeholder: placeholder.value,
+    props: {
+      value: mode.value === 'controlled' ? value.value : undefined,
+      defaultValue: defaultValue.value,
+      disabled: disabled.checked,
+      submitDisabled: submitDisabled.checked,
+      clearable: clearable.checked,
+      primaryAction: stop.checked ? 'stop' : 'submit',
+      label: label.value,
+      placeholder: placeholder.value,
+    },
+    slots: { header: header.value, footer: footer.value },
+    showCharacterCount: showCharacterCount.checked,
   }
 }
 
@@ -103,10 +109,10 @@ async function showPreview() {
     const { mountPreview } = await loadPreview[selected]()
     if (!isCurrent()) return
 
-    const initialProps = readProps()
-    if (initialProps.value === undefined) showDraft(initialProps.defaultValue ?? '')
+    const initialOptions = readOptions()
+    if (initialOptions.props.value === undefined) showDraft(initialOptions.props.defaultValue ?? '')
 
-    const preview = await mountPreview(host, initialProps, {
+    const preview = await mountPreview(host, initialOptions, {
       valueChange(change) {
         if (!isCurrent()) return
         record('valueChange', change)
@@ -114,7 +120,7 @@ async function showPreview() {
           showDraft(change.value)
         } else if (policy.value !== 'reject') {
           showDraft(policy.value === 'uppercase' ? change.value.toUpperCase() : change.value)
-          activePreview?.update(readProps())
+          activePreview?.update(readOptions())
         }
       },
       submit(submission) {
@@ -122,7 +128,7 @@ async function showPreview() {
         record('submit', submission)
         if (mode.value === 'controlled' && clearOnSubmit.checked) {
           showDraft('')
-          activePreview?.update(readProps())
+          activePreview?.update(readOptions())
         }
       },
       stop() {
@@ -135,7 +141,7 @@ async function showPreview() {
     }
 
     activePreview = preview
-    preview.update(readProps())
+    preview.update(readOptions())
     status.hidden = true
   } catch (error) {
     if (!isCurrent()) return
@@ -154,7 +160,7 @@ settings.addEventListener('submit', (event) => event.preventDefault())
 settings.addEventListener('input', ({ target }) => {
   if (target === mode || target === policy || target === clearOnSubmit) return
   if (target === value) showDraft(value.value)
-  activePreview?.update(readProps())
+  activePreview?.update(readOptions())
 })
 resetSender.addEventListener('click', () => void showPreview())
 narrow.addEventListener('change', () => {

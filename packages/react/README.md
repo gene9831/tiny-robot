@@ -44,6 +44,8 @@ Sender 是 React 函数组件，用 Core 的 `createSenderBinding` 创建私有�
 
 在 React `Activity` 中隐藏 Sender 时，组件解除订阅并释放 DOM 连接。重新显示时，Sender 复用原控制器和草稿并重新建立连接。
 
+通过 `header` 和 `footer` props 传入 React 节点，分别显示在编辑框上方和操作区下方。`footer` 也接受渲染函数，通过参数 `{ value }` 读取当前生效的草稿。 [具名插槽](../../docs/spec-driven-development/browser-component-contracts/sender.md#具名插槽)
+
 ## 读取借用实例
 
 在组件中调用 `useStoreSnapshot(store)`，传入具有稳定 `getSnapshot()` 和 `subscribe(listener)` 的 `ReadableStore`。Hook 负责订阅与解除订阅；实例的最终销毁仍由创建者负责。

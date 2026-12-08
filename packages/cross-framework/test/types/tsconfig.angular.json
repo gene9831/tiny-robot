@@ -4,5 +4,5 @@
     "noEmit": true,
     "rootDir": "../.."
   },
-  "files": ["../../src/angular.ts", "angular-component-contracts.ts"]
+  "files": ["../../src/angular.ts", "../../src/playground/angular.ts", "angular-component-contracts.ts"]
 }

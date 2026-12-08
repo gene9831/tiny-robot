@@ -1,6 +1,6 @@
 # 浏览器框架适配最小契约
 
-本文以纯文本 Sender 为例，说明 Vue、React、Angular 和原生 JavaScript 如何连接 Core 输入绑定与 Web 交互。运行方式与验收范围见[浏览器验证入口](../../packages/cross-framework/README.md#环境与命令)。
+本文以纯文本 Sender 为例，说明 Vue、React 和 Angular 如何连接 Core 输入绑定与 Web 交互。运行方式与验收范围见[浏览器验证入口](../../packages/cross-framework/README.md#环境与命令)。
 
 ## 1. 分层与依赖
 
@@ -48,14 +48,12 @@ Vue Sender 在 `setup` 中创建绑定，使用浅层快照 ref 驱动按钮，�
 
 Angular Sender 在 `ngOnInit` 创建绑定，通过信号读取快照，在 `ngOnChanges` 同步输入。[编辑框子组件](../../packages/angular/src/sender/sender-textarea.ts)使用原生 textarea 作为宿主，管理草稿订阅和编辑连接，并在 Angular 渲染完成后校准输入结果。Sender 销毁绑定。
 
-原生 JavaScript 的 `mountSender` 订阅快照并同步更新 DOM。应用调用 `update(patch)` 回传有效值或更新属性，调用 `destroy()` 释放挂载产生的资源。 [原生 JavaScript 使用方式](../../packages/vanilla/README.md)
-
-Vue 和 Angular 通过框架的组件事件交付载荷，应用监听函数抛出的异常由宿主框架的错误处理机制报告。原生 JavaScript 的 `valueChange` 和 `submit` 监听函数直接交给 Core 绑定，遵循[内核的同步回调异常约定](../../packages/core/src/sender/design.md#组件输入绑定)。
+Vue 和 Angular 通过框架的组件事件交付载荷，应用监听函数抛出的异常由宿主框架的错误处理机制报告。
 
 ## 4. 组件浏览器契约
 
 元素语义、公开输入输出、样式部位、键盘行为及验收场景由各组件的浏览器契约定义。可从[组件设计与验收索引](./component-index.md)按组件查找。
 
-各实现从 `@opentiny/tiny-robot-web` 引用组件属性和事件参数类型，用于各自的组件或挂载函数接口。
+各实现从 `@opentiny/tiny-robot-web` 引用组件属性、事件参数和插槽参数类型，并按框架方式提供公开接口。
 
 浏览器验收挂载真实组件，覆盖范围以实际运行的框架版本和浏览器为准。通过脚本分发组合事件可检查事件次序，各操作系统的实际输入法仍需分别验证。SSR、水合、表单关联和非 DOM 平台的支持范围另行确定。

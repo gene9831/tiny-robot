@@ -5,24 +5,32 @@ import {
   EventEmitter,
   Input,
   Output,
+  TemplateRef,
+  computed,
+  contentChild,
   inject,
   type OnChanges,
   type OnDestroy,
   type OnInit,
   type Signal,
 } from '@angular/core'
+import { NgTemplateOutlet } from '@angular/common'
 import { createSenderBinding, type SenderBinding, type SenderSnapshot } from '@opentiny/tiny-robot-core'
-import type { SenderEvents, SenderProps } from '@opentiny/tiny-robot-web'
+import type { SenderEvents, SenderProps, SenderSlotArgs } from '@opentiny/tiny-robot-web'
 import { signalFromStore } from '../signal-from-store'
+import { SenderFooter } from './sender-footer'
 import { SenderTextarea } from './sender-textarea'
 
 @Component({
   selector: 'tr-sender',
   standalone: true,
-  imports: [SenderTextarea],
+  imports: [NgTemplateOutlet, SenderTextarea],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tr-sender" data-layout="auto">
+      @if (header(); as template) {
+        <div data-part="header"><ng-container [ngTemplateOutlet]="template" /></div>
+      }
       <textarea
         trSenderTextarea
         #textarea
@@ -44,6 +52,11 @@ import { SenderTextarea } from './sender-textarea'
           </button>
         }
       </div>
+      @if (footer(); as template) {
+        <div data-part="footer">
+          <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="footerContext()" />
+        </div>
+      }
     </div>
   `,
 })
@@ -61,9 +74,15 @@ export class Sender implements OnInit, OnChanges, OnDestroy {
   @Output() readonly submit = new EventEmitter<SenderEvents['submit'][0]>()
   @Output() readonly stop = new EventEmitter<void>()
 
+  protected readonly header = contentChild('senderHeader', { read: TemplateRef, descendants: false })
+  protected readonly footer = contentChild(SenderFooter, { read: TemplateRef, descendants: false })
+
   private readonly destroyRef = inject(DestroyRef)
   protected controller!: SenderBinding
   protected snapshot!: Signal<SenderSnapshot>
+  protected readonly footerContext = computed<SenderSlotArgs['footer'][0]>(() => ({
+    value: this.snapshot().value,
+  }))
   protected readonly syncInputs = () => {
     this.controller?.patch(this.inputs())
   }

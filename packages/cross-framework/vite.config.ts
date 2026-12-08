@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite'
 
 const reactOnly = process.env.REACT_ONLY === '1'
 const port = process.env.SENDER_DEMO_PORT
-const demoPages = { sender: 'Sender Playground', vue: 'Vue', react: 'React', angular: 'Angular', vanilla: 'Vanilla JS' }
+const demoPages = { sender: 'Sender Playground', vue: 'Vue', react: 'React', angular: 'Angular' }
 const pageNames = ['index', ...Object.keys(demoPages)]
 
 function frameworkNavigation(): Plugin {
@@ -57,9 +57,7 @@ export default defineConfig({
   build: {
     outDir: reactOnly ? 'dist/react-sender' : 'dist',
     rollupOptions: {
-      input: (reactOnly ? ['react'] : pageNames).map((page) =>
-        resolve(`${page}.html`),
-      ),
+      input: (reactOnly ? ['react'] : pageNames).map((page) => resolve(`${page}.html`)),
     },
   },
 })

@@ -6,7 +6,7 @@
   padding: 12px;
   background: white;
 
-  & textarea {
+  & > textarea {
     box-sizing: border-box;
     width: 100%;
     min-height: 88px;
@@ -18,20 +18,20 @@
     padding: 6px;
   }
 
-  & textarea:focus-visible {
+  & > textarea:focus-visible {
     outline: 2px solid var(--tr-color-primary, #245bd6);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  & [data-part='actions'] {
+  & > [data-part='actions'] {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
     padding-top: 8px;
   }
 
-  & button {
+  & > [data-part='actions'] > button {
     font: inherit;
     padding: 7px 16px;
     border: 1px solid var(--tr-color-border, #ccd4e2);
@@ -40,20 +40,25 @@
     cursor: pointer;
   }
 
-  & button[data-part='submit'] {
+  & > [data-part='actions'] > button[data-part='submit'] {
     color: white;
     background: var(--tr-color-primary, #245bd6);
     border-color: var(--tr-color-primary, #245bd6);
   }
 
-  & button:disabled {
+  & > [data-part='actions'] > button:disabled {
     opacity: 0.45;
     cursor: default;
   }
 
-  & button:focus-visible {
+  & > [data-part='actions'] > button:focus-visible {
     outline: 2px solid var(--tr-color-primary, #245bd6);
     outline-offset: 2px;
+  }
+
+  & > :is([data-part='header'], [data-part='footer']) {
+    flex: 0 0 100%;
+    min-inline-size: 0;
   }
 
   &[data-layout='auto'] {
