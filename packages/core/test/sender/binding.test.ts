@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { test } from 'vitest'
+import { test, vi } from 'vitest'
 import { createSenderBinding, type SenderChange, type SenderSubmit } from '../../src/index'
 
 test('controlled edits report a candidate; submission uses the last accepted text', () => {
@@ -171,7 +171,7 @@ test('both control-mode conflicts keep the previous complete input batch and rep
         ...(controlled ? { value: '' } : { defaultValue: '' }),
         onSubmit: (e) => submissions.push(e),
       },
-      (message) => warnings.push(message),
+      { warn: (message) => warnings.push(message) },
     )
     const current = sender.getSnapshot()
     const patch = { value: controlled ? undefined : '冲突', disabled: true, onSubmit: undefined }
@@ -182,6 +182,22 @@ test('both control-mode conflicts keep the previous complete input batch and rep
     assert.deepEqual(submissions, [{ value: '' }])
     assert.equal(sender.patch({ disabled: true }), true)
     assert.equal(sender.getSnapshot().disabled, true)
+  }
+})
+
+test('a control-mode conflict warns through console.warn by default', () => {
+  const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    const options = { value: 'draft' }
+    for (const sender of [createSenderBinding(options), createSenderBinding(options, {})]) {
+      consoleWarn.mockClear()
+      assert.equal(sender.update({}), false)
+      assert.equal(sender.update({}), false)
+      assert.equal(consoleWarn.mock.calls.length, 1)
+      assert.match(consoleWarn.mock.calls[0][0], /cannot switch control mode/)
+    }
+  } finally {
+    consoleWarn.mockRestore()
   }
 })
 

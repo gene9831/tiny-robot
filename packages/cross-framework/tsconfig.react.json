@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/react.tsx", "src/sender-react.tsx", "test/*.spec.ts"]
+  "include": ["src/react.tsx", "test/components.spec.ts", "test/sender-react.spec.ts"]
 }

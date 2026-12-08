@@ -1,3 +1,5 @@
+@import '../framework-nav.css';
+
 :root {
   font:
     16px/1.55 'Inter',
@@ -27,6 +29,7 @@ header,
   gap: 12px;
 }
 header {
+  flex-wrap: wrap;
   border-bottom: 2px solid #263950;
   margin-bottom: 24px;
   padding-bottom: 12px;
@@ -36,7 +39,10 @@ h1 {
   font-size: clamp(26px, 4vw, 38px);
   letter-spacing: -0.035em;
 }
-header span,
+header label {
+  margin: 0;
+  min-inline-size: 9rem;
+}
 .empty {
   color: #53627a;
 }
@@ -124,12 +130,6 @@ aside button,
 
 .sender-frame[data-narrow='true'] {
   max-inline-size: 320px;
-}
-
-.preview-hint {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: #53627a;
 }
 
 .draft {

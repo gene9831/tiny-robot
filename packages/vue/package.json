@@ -1,0 +1,37 @@
+{
+  "name": "@opentiny/tiny-robot-vue",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json --emitDeclarationOnly",
+    "type-check": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@opentiny/tiny-robot-core": "workspace:*",
+    "@opentiny/tiny-robot-web": "workspace:*"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "5.2.4",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vue": "3.5.41",
+    "vue-tsc": "3.3.8"
+  },
+  "peerDependencies": {
+    "vue": "3.5.41"
+  },
+  "sideEffects": false
+}

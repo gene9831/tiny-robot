@@ -1,0 +1,37 @@
+{
+  "name": "@opentiny/tiny-robot-angular",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "ngc -p tsconfig.json",
+    "type-check": "ngc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@opentiny/tiny-robot-core": "workspace:*",
+    "@opentiny/tiny-robot-web": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@angular/core": "20.3.35",
+    "@angular/compiler": "20.3.35",
+    "@angular/compiler-cli": "20.3.35",
+    "rxjs": "7.8.2"
+  },
+  "peerDependencies": {
+    "@angular/core": "20.3.35"
+  },
+  "sideEffects": false
+}

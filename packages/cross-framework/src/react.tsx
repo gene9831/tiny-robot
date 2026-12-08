@@ -2,7 +2,8 @@ import { Activity, StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Sender, useStoreSnapshot } from '@opentiny/tiny-robot-react'
 import { createScenario } from './scenario'
-import { getReactMount } from './shadow-mount'
+import { SenderCommandFixture } from './react-sender-command-fixture'
+import { getDemoMount } from './shadow-mount'
 import pageStyles from './page.css?inline'
 
 const scenario = createScenario()
@@ -65,8 +66,13 @@ function App() {
   )
 }
 
-createRoot(getReactMount(pageStyles)).render(
+const sequence = new URLSearchParams(location.search).get('nativeSequence')
+createRoot(getDemoMount(pageStyles)).render(
   <StrictMode>
-    <App />
+    {sequence === 'layout' || sequence === 'reentrant' || sequence === 'controlled' ? (
+      <SenderCommandFixture sequence={sequence} />
+    ) : (
+      <App />
+    )}
   </StrictMode>,
 )

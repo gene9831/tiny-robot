@@ -4,6 +4,6 @@
 
 | 组件 | Core 设计与验收 | 浏览器契约与验收 |
 | --- | --- | --- |
-| 纯文本 Sender | [文本编辑与提交](../../packages/core/src/sender/design.md) · [核心行为测试](../../packages/core/test/sender/) | [浏览器契约](./browser-component-contracts/sender.md) · [React 验收入口](../../packages/cross-framework/README.md#react-sender-交互示例) |
+| 纯文本 Sender | [文本编辑与提交](../../packages/core/src/sender/design.md) · [核心行为测试](../../packages/core/test/sender/) | [浏览器契约](./browser-component-contracts/sender.md) · [四端浏览器验收入口](../../packages/cross-framework/README.md#环境与命令) |
 
 Core 测试的运行方式见[核心包说明](../../packages/core/README.md#运行与验证)。

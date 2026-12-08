@@ -8,7 +8,7 @@
 
 | 组件契约 | 创建入口 |
 | --- | --- |
-| [纯文本 Sender](./src/sender/design.md) | `createSender(options?)`、`createSenderBinding(options?, warn?)` |
+| [纯文本 Sender](./src/sender/design.md) | `createSender(options?)`、`createSenderBinding(options?, config?)` |
 
 查找原型的浏览器 UI 和适用范围，见[跨框架演示与验收](../cross-framework/README.md)。
 

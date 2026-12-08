@@ -38,7 +38,7 @@
 
 ## 复跑当前实现
 
-环境为 Apple M4、macOS 26.7.3、Node.js 22.23.1、React / React DOM 19.2.9、Vite 6.4.6、Playwright 1.65.1、Chromium 159.0.8154.6。安装工作区依赖及 [Playwright Chromium](../../README.md#react-sender-交互示例)后，在仓库根目录执行。
+环境为 Apple M4、macOS 26.7.3、Node.js 22.23.1、React / React DOM 19.2.9、Vite 6.4.6、Playwright 1.65.1、Chromium 159.0.8154.6。安装工作区依赖及 [Playwright Chromium](../../README.md#环境与命令)后，在仓库根目录执行。
 
 ```sh
 pnpm --filter @opentiny/tiny-robot-core build

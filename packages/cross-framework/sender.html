@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sender Playground</title>
+  </head>
+  <body>
+    <div id="app">
+      <main>
+        <header>
+          <h1>Sender Playground</h1>
+          <label>
+            预览框架
+            <select id="framework">
+              <option value="vue">Vue</option>
+              <option value="react" selected>React</option>
+              <option value="angular">Angular</option>
+              <option value="vanilla">Vanilla JS</option>
+            </select>
+          </label>
+        </header>
+        <div class="layout">
+          <aside aria-labelledby="settings-title">
+            <h2 id="settings-title">配置面板</h2>
+            <form id="settings">
+              <fieldset>
+                <legend>草稿</legend>
+                <label>
+                  值模式
+                  <select name="mode">
+                    <option value="controlled">受控</option>
+                    <option value="uncontrolled">非受控</option>
+                  </select>
+                </label>
+                <div id="controlled-settings">
+                  <label>外部 value <textarea name="value" rows="2"></textarea></label>
+                  <label>
+                    编辑回传
+                    <select name="policy">
+                      <option value="accept">接受原文</option>
+                      <option value="reject">拒绝修改</option>
+                      <option value="uppercase">转成大写</option>
+                    </select>
+                  </label>
+                  <label><input name="clearOnSubmit" type="checkbox" />提交后清空</label>
+                </div>
+                <div id="uncontrolled-settings" hidden>
+                  <label>初始 defaultValue <textarea name="defaultValue" rows="2"></textarea></label>
+                  <button id="reset-sender" type="button">重新初始化</button>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>操作</legend>
+                <label><input name="disabled" type="checkbox" />禁用组件</label>
+                <label><input name="submitDisabled" type="checkbox" />禁用提交</label>
+                <label><input name="clearable" type="checkbox" />启用清空按钮</label>
+                <label><input name="stop" type="checkbox" />主按钮显示停止</label>
+              </fieldset>
+              <fieldset>
+                <legend>编辑区</legend>
+                <label>输入框名称 <input name="label" value="消息" /></label>
+                <label>占位文本 <input name="placeholder" value="输入消息…" /></label>
+              </fieldset>
+            </form>
+          </aside>
+          <div class="preview">
+            <section aria-labelledby="preview-title">
+              <div class="preview-heading">
+                <h2 id="preview-title">组件预览</h2>
+                <label><input id="narrow" type="checkbox" />窄容器</label>
+              </div>
+              <p id="preview-status" role="status" hidden></p>
+              <div id="sender-preview" class="sender-frame"></div>
+              <p class="draft">有效草稿 <code id="effective-draft">""</code></p>
+            </section>
+            <section>
+              <div class="log-heading">
+                <h2>事件记录</h2>
+                <button id="clear-events" type="button" hidden>清除记录</button>
+              </div>
+              <ol id="events" aria-label="事件记录"></ol>
+              <p id="empty-events" class="empty">暂无交互事件</p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/playground/index.ts"></script>
+  </body>
+</html>

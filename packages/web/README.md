@@ -25,10 +25,10 @@
 import '@opentiny/tiny-robot-web/styles.css'
 ```
 
-Token 使用 `--tr-` 前缀。组件支持的样式部位和状态标识见 [Sender 浏览器契约](../../docs/spec-driven-development/browser-component-contracts/sender.md#输入输出与结构)。
+挂载在 Shadow DOM 中时，将共享样式加载到对应的 ShadowRoot。Token 使用 `--tr-` 前缀。组件支持的样式部位和状态标识见 [Sender 浏览器契约](../../docs/spec-driven-development/browser-component-contracts/sender.md#输入输出与结构)。
 
 ## 构建与验证
 
 Vite 库模式构建 Web 包主入口，tsdown 为该入口生成类型声明。包内相对 TypeScript 导入可以省略扩展名。Core 由使用方通过包依赖解析，共享样式继续从 `/styles.css` 导入。
 
-仓库根目录执行 `pnpm --filter @opentiny/tiny-robot-web test`，构建 Web 包、检查测试类型，并用 Vitest 验证 Sender 的键盘策略。真实 DOM、组合事件、光标和资源清理由 [React Sender 浏览器验收](../cross-framework/README.md#react-sender-交互示例)覆盖。
+仓库根目录执行 `pnpm --filter @opentiny/tiny-robot-web test`，构建 Web 包、检查测试类型，并用 Vitest 验证 Sender 的键盘策略。真实 DOM、组合事件、光标和资源清理由 [四端浏览器验收](../cross-framework/README.md#环境与命令)覆盖。

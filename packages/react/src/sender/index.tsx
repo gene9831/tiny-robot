@@ -12,7 +12,7 @@ export interface SenderProps extends SenderBrowserProps, SenderListeners {}
 
 export function Sender(props: SenderProps) {
   const { onStop, clearable, primaryAction, label, placeholder } = props
-  const [controller] = useState(() => createSenderBinding(props, (message) => console.warn(message)))
+  const [controller] = useState(() => createSenderBinding(props))
   const snapshot = useStoreSnapshot(controller)
   const textarea = useRef<SenderTextareaHandle>(null)
 

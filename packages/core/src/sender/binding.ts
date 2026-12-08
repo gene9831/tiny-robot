@@ -12,6 +12,11 @@ export interface SenderBindingOptions extends SenderInputs {
   defaultValue?: string | undefined
 }
 
+export interface SenderBindingConfig {
+  /** 控制模式冲突诊断回调。省略时使用可调用的 `console.warn`。 */
+  warn?: ((message: string) => void) | undefined
+}
+
 export interface SenderBinding extends SenderController {
   readonly controlled: boolean
   /**
@@ -53,6 +58,11 @@ function readState(patch: SenderInputs, current: SenderSnapshot) {
   }
 }
 
+function warnInConsole(message: string) {
+  const { console } = globalThis as { console?: { warn?: (message: string) => void } }
+  if (typeof console?.warn === 'function') console.warn(message)
+}
+
 /**
  * 绑定组件输入与 Sender Store。实例创建时确定值模式。
  *
@@ -61,12 +71,12 @@ function readState(patch: SenderInputs, current: SenderSnapshot) {
  * 两种模式下，提交都读取当前有效草稿。
  *
  * @param options 初始值、交互选项与回调。受控模式传入 `value`，非受控模式可用 `defaultValue` 初始化。
- * @param warn 可选的控制模式冲突诊断回调。
+ * @param config 绑定配置。可通过 `warn` 自定义控制模式冲突的告警。
  * @returns 提供快照、订阅、输入同步和交互命令的绑定，由创建者调用 `destroy()` 释放。
  */
 export function createSenderBinding(
   options: SenderBindingOptions = {},
-  warn?: (message: string) => void,
+  { warn = warnInConsole }: SenderBindingConfig = {},
 ): SenderBinding {
   const initial = readInputs(options, 'full')
   const controlled = initial.value !== undefined
@@ -87,7 +97,7 @@ export function createSenderBinding(
     assertActive()
     const patch = readInputs(source, mode)
     if (conflicts(patch)) {
-      if (!warned) warn?.('Sender cannot switch control mode. Keep value consistent or create a new Sender.')
+      if (!warned) warn('Sender cannot switch control mode. Keep value consistent or create a new Sender.')
       warned = true
       return false
     }

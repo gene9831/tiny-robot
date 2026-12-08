@@ -75,7 +75,7 @@ selector 从 `SenderSnapshot` 中选取所需值。例如，`sender.subscribe(sn
 `createSenderBinding` 创建一个 `createSender` 实例，并提供组件输入的同步规则。初始化时传入 `value` 表示受控，空字符串也适用。省略 `value` 时由 Store 持有草稿，并且只在创建时读取 `defaultValue`。
 
 ```ts
-createSenderBinding(options?: SenderBindingOptions, warn?: (message: string) => void): SenderBinding
+createSenderBinding(options?: SenderBindingOptions, config?: SenderBindingConfig): SenderBinding
 ```
 
 | 方法 | 用途 |
@@ -87,7 +87,7 @@ createSenderBinding(options?: SenderBindingOptions, warn?: (message: string) => 
 
 受控候选回调及其重入命令的未捕获异常由 `AggregateError` 报告，每个原始异常直接保存在 `errors` 中。例如，候选回调内调用 `submit()`，若 `onSubmit` 抛出异常，外层编辑命令的 `errors[0]` 就是该异常。应用自行创建并抛出的 `AggregateError` 作为一个原始异常保留。
 
-`update()` 与 `patch()` 都以布尔值报告输入是否被接受。同值输入返回 `true`，无效输入或模式冲突会拒绝整批同步并返回 `false`。模式冲突可以通过可选的 `warn` 处理。快照、订阅、命令与销毁由同一实例提供。 [绑定行为验收](../../test/sender/binding.test.ts)
+`update()` 与 `patch()` 都以布尔值报告输入是否被接受。同值输入返回 `true`，无效输入或模式冲突会拒绝整批同步并返回 `false`。通过第二个参数的 `config.warn` 可自定义模式冲突告警。省略配置、未设置 `warn` 或将其设为 `undefined` 时，Sender 使用可调用的 `console.warn`。环境没有可用的 `console.warn` 时仅拒绝同步。快照、订阅、命令与销毁由同一实例提供。 [绑定行为验收](../../test/sender/binding.test.ts)
 
 ## 状态模型
 

@@ -3,6 +3,7 @@ import type {
   ReadableStore,
   SenderAction,
   SenderBinding,
+  SenderBindingConfig,
   SenderBindingOptions,
   SenderChange,
   SenderController,
@@ -93,7 +94,8 @@ void senderEvents
 transitionSender(state, { type: 'sync', patch: { value: '' } })
 
 const bindingOptions: SenderBindingOptions = { defaultValue: 'Initial draft' }
-const binding: SenderBinding = createSenderBinding(bindingOptions)
+const bindingConfig: SenderBindingConfig = { warn: (message) => void message }
+const binding: SenderBinding = createSenderBinding(bindingOptions, bindingConfig)
 const bindingStore: ReadableStore<SenderSnapshot> = binding
 const accepted: boolean = binding.update({ disabled: false })
 void bindingStore

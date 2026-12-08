@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.angular.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../.."
+  },
+  "files": ["../../src/angular.ts", "angular-component-contracts.ts"]
+}

@@ -52,6 +52,6 @@ Sender 是 React 函数组件，用 Core 的 `createSenderBinding` 创建私有�
 
 Vite 库模式输出 ESM，tsdown 生成类型声明。包内相对 TypeScript 导入可以省略扩展名。React 运行时和共享 Web 包由使用方通过包依赖解析。
 
-交互体验页提供可实时调整的配置、有效草稿和事件记录。[启动 React Sender 示例](../cross-framework/README.md#react-sender-交互示例)
+在共享 Playground 选择 React，可实时调整 Sender 属性并查看有效草稿和事件记录。 [Sender Playground](../cross-framework/README.md#sender-playground)
 
 仓库根目录执行 `pnpm --filter @opentiny/tiny-robot-react build` 和 `pnpm --filter @opentiny/tiny-robot-react type-check`。真实挂载、受控文本、组合输入与 Strict Mode 下的重新挂载验收见[跨框架验证入口](../cross-framework/README.md)，构建和类型检查不替代浏览器结果。

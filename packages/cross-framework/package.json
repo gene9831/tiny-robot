@@ -4,24 +4,41 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev:react": "vite --host 127.0.0.1",
-    "test:react": "playwright test",
-    "build:react": "vite build",
+    "build:angular": "ngc -p tsconfig.angular.json",
+    "dev": "pnpm build:angular && vite --host 127.0.0.1",
+    "build": "pnpm build:angular && vite build",
+    "test": "playwright test",
+    "type-check": "vue-tsc --noEmit -p tsconfig.json && ngc -p test/types/tsconfig.angular.json",
+    "dev:react": "REACT_ONLY=1 vite --host 127.0.0.1",
+    "test:react": "REACT_ONLY=1 playwright test --grep react",
+    "build:react": "REACT_ONLY=1 vite build",
     "type-check:react": "tsc --noEmit -p tsconfig.react.json && tsc -p test/types/tsconfig.react-library.json && tsc -p test/types/tsconfig.react-library.json --module ESNext --moduleResolution Bundler"
   },
   "dependencies": {
     "@opentiny/tiny-robot-core": "workspace:*",
     "@opentiny/tiny-robot-web": "workspace:*",
+    "@opentiny/tiny-robot-vue": "workspace:*",
     "@opentiny/tiny-robot-react": "workspace:*",
+    "@opentiny/tiny-robot-angular": "workspace:*",
+    "@opentiny/tiny-robot-vanilla": "workspace:*",
+    "vue": "3.5.41",
     "react": "19.2.9",
-    "react-dom": "19.2.9"
+    "react-dom": "19.2.9",
+    "@angular/core": "20.3.35",
+    "@angular/common": "20.3.35",
+    "@angular/compiler": "20.3.35",
+    "@angular/platform-browser": "20.3.35",
+    "rxjs": "7.8.2"
   },
   "devDependencies": {
+    "@angular/compiler-cli": "20.3.35",
     "@playwright/test": "1.65.1",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-vue": "5.2.4",
     "typescript": "5.9.3",
-    "vite": "6.4.6"
+    "vite": "6.4.6",
+    "vue-tsc": "3.3.8"
   }
 }

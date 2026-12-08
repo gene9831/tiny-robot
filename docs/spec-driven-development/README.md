@@ -56,7 +56,7 @@
 
 目标是通过框架无关的共享内核、统一契约及适配机制接入不同前端框架，并支持原生 JavaScript。首批验证采用浏览器中的 Vue、React、Angular 和原生 JavaScript。
 
-其他框架可以补充面向浏览器的适配和 UI 实现，复用共享行为；具体可用性通过实现和验证确认。
+其他框架可以补充面向浏览器的适配和 UI 实现，复用共享行为。当前 Sender 原型为 Vue、React、Angular 和原生 JavaScript 提供共同的浏览器验收场景。运行方式与验收范围见[浏览器验证入口](../../packages/cross-framework/README.md)。
 
 详见[总览](./cross-framework-component-architecture.md)第 1、4.4、7 节。
 
