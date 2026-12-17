@@ -1,0 +1,1 @@
+import{r as e}from"https://playground.invalid/dependencies/chunk-MMKCZYXR.js";function o(n){if(typeof n=="number")return`${n}px`;let r=n?.trim();return r?/^-?\d+(\.\d+)?$/.test(r)?`${r}px`:r:"0px"}var t=null;function i(){return t||(t=e()),{x:t.x,y:t.y}}export{o as a,i as b};

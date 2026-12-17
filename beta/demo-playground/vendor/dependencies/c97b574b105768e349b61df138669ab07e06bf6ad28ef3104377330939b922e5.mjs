@@ -1,0 +1,1 @@
+import{a as t}from"https://playground.invalid/dependencies/chunk-53WMIBEV.js";import"https://playground.invalid/dependencies/chunk-NPHHNA4P.js";var s={};function e(o,a){return"conversations"}var n=t(s,[["render",e]]);n.name="Conversations";var r=function(o){o.component(n.name,n)};n.install=r;export{n as Conversations,n as TrConversations};

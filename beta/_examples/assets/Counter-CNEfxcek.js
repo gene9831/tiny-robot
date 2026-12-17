@@ -1,0 +1,1 @@
+/* empty css              */import{d as o,o as n,c as a,a$ as r,aJ as s}from"./index-sODywQj7.js";const i=o({__name:"Counter",setup(u){const t=s(0);return(c,e)=>(n(),a("button",{type:"button",class:"framework-counter",onClick:e[0]||(e[0]=p=>t.value++)},"点击次数："+r(t.value),1))}});export{i as default};

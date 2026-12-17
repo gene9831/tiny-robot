@@ -1,0 +1,1 @@
+import*as t from"vue";var s=new WeakMap;function a(){let n=t.useId;if(n)return n();let r=t.getCurrentInstance();if(!r)return"";let e=r.appContext,o=s.get(e)??0;return s.set(e,o+1),`tr-${o}`}export{a};
