@@ -1,0 +1,1 @@
+import{g as o}from"./index6-C4OafGN7.js";import{d as e,c as t,u as n,o as r}from"./index-C3e3QfrR.js";const m=e({__name:"basic",setup(a){return(c,s)=>(r(),t(n(o),{content:"TinyRobot 可以帮助你构建聊天和 AI 对话界面。"}))}});export{m as default};
