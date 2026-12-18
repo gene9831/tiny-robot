@@ -5,6 +5,7 @@ import { withBase } from 'vitepress'
 import { computed, ref } from 'vue'
 import quickAssistUrl from '../../../demos/quick-assist/vanilla.html?url&no-inline'
 import quickAssistThemeUrl from '../../../demos/quick-assist/theme.html?url&no-inline'
+import { bubbleDemoPage } from '../../../demos/bubble-site/pages'
 
 const props = defineProps<{
   entry: string
@@ -32,6 +33,14 @@ const minHeight = computed(() => {
   return value ? Number(value) : undefined
 })
 const htmlUrl = computed(() => htmlPreviews[props.entry])
+const previewMode =
+  import.meta.env.PROD && !import.meta.env.SSR
+    ? new URLSearchParams(window.location.search).get('demo-preview')
+    : 'legacy'
+const demoPageUrl = computed(() => {
+  const page = previewMode === 'legacy' ? undefined : bubbleDemoPage(props.entry)
+  return page && withBase(page)
+})
 const title = computed(() => props.title || `示例：${props.entry.split('/').at(-1)}`)
 const opening = ref(false)
 const error = ref(false)
@@ -110,6 +119,8 @@ async function openPlayground() {
       :example="entry"
       framework="vue"
       :src="htmlUrl"
+      :runtime-src="demoPageUrl"
+      :preload="Boolean(demoPageUrl) && previewMode !== 'pages'"
       :title="title"
       :height="height"
       :min-height="minHeight"

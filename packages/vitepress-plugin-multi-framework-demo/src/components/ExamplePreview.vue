@@ -3,6 +3,7 @@ import { useData, withBase } from 'vitepress'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useSharedFramework } from '../framework-state'
 import { frameworks, type Framework } from '../frameworks'
+import { demoPreviewLoadQueue } from '../preview-load-queue'
 import { previewStatusMessage } from '../preview/status'
 
 declare const __MULTI_FRAMEWORK_DEMO_PLAYGROUND__: { path: string; examples: readonly string[] } | null
@@ -13,6 +14,8 @@ const props = defineProps<{
   framework?: Framework
   title: string
   src?: string
+  runtimeSrc?: string
+  preload?: boolean
   description?: string
   height?: number
   minHeight?: number
@@ -31,6 +34,7 @@ const codeId = useId()
 const codeOpen = ref(false)
 const codeActionLabel = computed(() => (codeOpen.value ? '收起代码' : '查看代码'))
 const nearViewport = ref(false)
+const inViewport = ref(false)
 const previewBox = useTemplateRef('previewBox')
 const previewMask = useTemplateRef('previewMask')
 const loadingLabel = ref('')
@@ -48,6 +52,11 @@ let animations: Animation[] = []
 let resizeObserver: ResizeObserver | undefined
 let observedApp: HTMLElement | undefined
 let viewportObserver: IntersectionObserver | undefined
+let visibilityObserver: IntersectionObserver | undefined
+let queuedPreview: ReturnType<typeof demoPreviewLoadQueue.enqueue> | undefined
+let queuedUrl: string | undefined
+let releaseLoad: (() => void) | undefined
+let preloadMargin = 0
 
 const { isDark } = useData()
 const sharedFramework = useSharedFramework()
@@ -55,6 +64,7 @@ const framework = computed(() => props.framework ?? sharedFramework?.framework.v
 const sourceFramework = computed(() => displayedFramework.value ?? framework.value)
 const url = computed(() => {
   if (props.src) return props.src
+  if (props.runtimeSrc) return props.runtimeSrc
   const query = new URLSearchParams({ example: props.example, framework: framework.value })
   if (props.framework) query.set('strict', 'true')
   return withBase(`${__MULTI_FRAMEWORK_DEMO_PREVIEW_PATH__}/index.html?${query}`)
@@ -118,6 +128,8 @@ function observePreview() {
 function clearPendingPreview() {
   window.clearTimeout(loadTimer)
   pendingPreview.value = undefined
+  releaseLoad?.()
+  releaseLoad = undefined
 }
 
 function finishTransition() {
@@ -134,7 +146,7 @@ function failPreview(preview: Preview) {
   failedPreview.value = preview
 }
 
-function startPreview() {
+function startPreview(release?: () => void) {
   finishTransition()
   clearPendingPreview()
   stopObservingPreview()
@@ -142,7 +154,32 @@ function startPreview() {
   const preview = { id: ++previewId, url: url.value, framework: framework.value }
   loadingLabel.value = `${currentPreview.value ? '正在切换到' : '正在加载'} ${previewLabel.value}…`
   pendingPreview.value = preview
+  releaseLoad = release
   loadTimer = window.setTimeout(() => failPreview(preview), loadTimeoutMs)
+}
+
+function cancelQueuedPreview() {
+  queuedPreview?.cancel()
+  queuedPreview = undefined
+  queuedUrl = undefined
+}
+
+function requestPreview() {
+  if (!props.preload) {
+    startPreview()
+    return
+  }
+  if (queuedUrl === url.value) {
+    queuedPreview?.setVisible(inViewport.value)
+    return
+  }
+  cancelQueuedPreview()
+  queuedUrl = url.value
+  queuedPreview = demoPreviewLoadQueue.enqueue((release) => {
+    queuedPreview = undefined
+    queuedUrl = undefined
+    startPreview(release)
+  }, inViewport.value)
 }
 
 async function showPreview(preview: Preview, frame: HTMLIFrameElement, effectiveFramework = preview.framework) {
@@ -206,26 +243,50 @@ function onFrameLoad(event: Event, preview: Preview) {
   }
 }
 
-onMounted(() => {
-  window.addEventListener('message', onPreviewStatus)
-  if (!previewBox.value || typeof IntersectionObserver === 'undefined') {
-    nearViewport.value = true
-    return
-  }
+function observeViewport(margin: number) {
+  if (!previewBox.value) return
+  viewportObserver?.disconnect()
   viewportObserver = new IntersectionObserver(
     ([entry]) => {
       nearViewport.value = entry.isIntersecting
     },
-    { rootMargin: '120px 0px' },
+    { rootMargin: `${margin}px 0px` },
   )
   viewportObserver.observe(previewBox.value)
+}
+
+function updatePreloadMargin() {
+  const margin = Math.round(window.innerHeight / 2)
+  if (margin === preloadMargin) return
+  preloadMargin = margin
+  observeViewport(margin)
+}
+
+onMounted(() => {
+  window.addEventListener('message', onPreviewStatus)
+  if (!previewBox.value || typeof IntersectionObserver === 'undefined') {
+    inViewport.value = true
+    nearViewport.value = true
+    return
+  }
+  if (!props.preload) {
+    observeViewport(120)
+    return
+  }
+  visibilityObserver = new IntersectionObserver(([entry]) => {
+    inViewport.value = entry.isIntersecting
+  })
+  visibilityObserver.observe(previewBox.value)
+  updatePreloadMargin()
+  window.addEventListener('resize', updatePreloadMargin)
 })
 
-watch([url, nearViewport], ([nextUrl, visible]) => {
+watch([url, nearViewport, inViewport], ([nextUrl, nearby]) => {
+  if (!nearby || queuedUrl !== nextUrl) cancelQueuedPreview()
   if (pendingPreview.value?.url === nextUrl || failedPreview.value?.url === nextUrl) return
   failedPreview.value = undefined
-  if (visible && currentPreview.value?.url !== nextUrl) {
-    startPreview()
+  if (nearby && currentPreview.value?.url !== nextUrl) {
+    requestPreview()
   } else if (pendingPreview.value) {
     clearPendingPreview()
     observePreview()
@@ -244,9 +305,12 @@ watch(
 )
 onUnmounted(() => {
   window.removeEventListener('message', onPreviewStatus)
+  window.removeEventListener('resize', updatePreloadMargin)
+  cancelQueuedPreview()
   clearPendingPreview()
   finishTransition()
   viewportObserver?.disconnect()
+  visibilityObserver?.disconnect()
   stopObservingPreview()
 })
 </script>
@@ -286,7 +350,7 @@ onUnmounted(() => {
         </div>
         <div v-if="failedPreview" class="preview-error">
           <p role="alert">{{ previewLabel }} 示例加载失败</p>
-          <button type="button" @click="startPreview">重新加载</button>
+          <button type="button" @click="requestPreview">重新加载</button>
         </div>
       </ClientOnly>
     </div>
