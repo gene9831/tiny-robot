@@ -45,4 +45,4 @@ export function createPreviewLoadQueue(limit: number) {
   }
 }
 
-export const demoPreviewLoadQueue = createPreviewLoadQueue(2)
+export const demoPreviewLoadQueue = createPreviewLoadQueue(3)

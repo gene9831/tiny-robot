@@ -34,11 +34,11 @@ markdown文件中可以直接引用模板标签，无需引入组件库：
 <Bubble/>    <!-- 不使用，构建报错 -->
 ```
 
-## Bubble 独立预览
+## 组件独立预览
 
-文档构建在站点的 `/demos/` 目录生成 Bubble 示例首页和六个独立页面。页面共用同一次 Vite 构建生成的资源。文档中的六个示例继续用 iframe 展示，接近半屏时进入加载队列，同时最多启动两个，已进入视口的示例优先。
+文档构建在站点的 `/demos/` 目录为 Bubble、Sender、ExtensionManager 和 QuickAssist 的部分示例生成独立页面。页面共用同一次 Vite 构建生成的资源。文档中的这些示例继续用 iframe 展示，接近半屏时进入加载队列，同时最多启动三个，已进入视口的示例优先。
 
-在构建后的 Bubble 文档中追加 `?demo-preview=legacy` 可体验原来的 `_examples/` 入口和 120 像素预加载范围。追加 `?demo-preview=pages` 可体验独立页面和原来的加载策略。直接打开文档使用完整原型。VitePress 开发服务器使用原来的预览入口。
+在构建后的组件文档中追加 `?demo-preview=legacy` 可体验原来的 `_examples/` 入口和 120 像素预加载范围。追加 `?demo-preview=pages` 可体验独立页面和原来的加载策略。直接打开文档使用完整原型。VitePress 开发服务器使用原来的预览入口。
 
 ## 文档发布回滚
 

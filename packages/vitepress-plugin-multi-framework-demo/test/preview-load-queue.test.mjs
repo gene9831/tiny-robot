@@ -1,8 +1,29 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createPreviewLoadQueue } from '../dist/preview-load-queue.js'
+import { createPreviewLoadQueue, demoPreviewLoadQueue } from '../dist/preview-load-queue.js'
 
 const settle = () => new Promise((resolve) => queueMicrotask(resolve))
+
+test('the shared docs queue starts three previews while a fourth waits for a slot', async () => {
+  const started = []
+  const releases = []
+  for (const preview of ['first', 'second', 'third', 'fourth']) {
+    demoPreviewLoadQueue.enqueue((release) => {
+      started.push(preview)
+      releases.push(release)
+    }, true)
+  }
+
+  await settle()
+  const initial = [...started]
+  releases[0]()
+  await settle()
+  const afterRelease = [...started]
+  releases.forEach((release) => release())
+
+  assert.deepEqual(initial, ['first', 'second', 'third'])
+  assert.deepEqual(afterRelease, ['first', 'second', 'third', 'fourth'])
+})
 
 test('starts visible demos ahead of waiting preloads while respecting the limit', async () => {
   const queue = createPreviewLoadQueue(2)

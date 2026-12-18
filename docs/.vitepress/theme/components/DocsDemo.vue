@@ -5,7 +5,7 @@ import { withBase } from 'vitepress'
 import { computed, ref } from 'vue'
 import quickAssistUrl from '../../../demos/quick-assist/vanilla.html?url&no-inline'
 import quickAssistThemeUrl from '../../../demos/quick-assist/theme.html?url&no-inline'
-import { bubbleDemoPage } from '../../../demos/bubble-site/pages'
+import { standaloneDemoPage } from '../../../demos/standalone-site/pages'
 
 const props = defineProps<{
   entry: string
@@ -38,7 +38,7 @@ const previewMode =
     ? new URLSearchParams(window.location.search).get('demo-preview')
     : 'legacy'
 const demoPageUrl = computed(() => {
-  const page = previewMode === 'legacy' ? undefined : bubbleDemoPage(props.entry)
+  const page = previewMode === 'legacy' ? undefined : standaloneDemoPage(props.entry)
   return page && withBase(page)
 })
 const title = computed(() => props.title || `示例：${props.entry.split('/').at(-1)}`)

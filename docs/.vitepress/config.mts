@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url'
 import { normalizePath } from 'vite'
 import { defineConfig } from 'vitepress'
 import { multiFrameworkDemo } from '@opentiny/vitepress-plugin-multi-framework-demo'
-import { buildBubbleDemoSite } from './plugins/bubble-demo-site'
+import { buildStandaloneDemoSite } from './plugins/standalone-demo-site'
 import { docsDemoMarkdown } from './plugins/docs-demo'
 import { MarkdownBadgePlugin, SidebarBadgePlugin } from './plugins/badge'
 import { themeConfig } from './themeConfig'
@@ -81,7 +81,7 @@ export default defineConfig({
   description: 'TinyRobot',
   srcDir: 'src',
   outDir: 'dist',
-  buildEnd: (site) => buildBubbleDemoSite(site.outDir, base),
+  buildEnd: (site) => buildStandaloneDemoSite(site.outDir, base),
   base,
   head: [
     [
