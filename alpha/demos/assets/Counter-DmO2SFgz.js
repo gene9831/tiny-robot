@@ -1,0 +1,1 @@
+import{J as o,aC as n,t as a,b0 as r,aK as s}from"./index-o6dLONAS.js";import{_ as c}from"./_plugin-vue_export-helper-DlAUqK2U.js";const p=o({__name:"Counter",setup(u){const t=s(0);return(_,e)=>(n(),a("button",{type:"button",class:"framework-counter",onClick:e[0]||(e[0]=l=>t.value++)},"点击次数："+r(t.value),1))}}),i=c(p,[["__scopeId","data-v-3c4697b2"]]);export{i as default};

@@ -2,12 +2,18 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>组件示例</title>
-    <script type="module" crossorigin src="./assets/index-BtnOvdBS.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DOk0rbEc.css">
+    <script>
+      const target = new URL('../demos/index.html', location.href)
+      target.search = location.search
+      target.hash = location.hash
+      if (target.searchParams.get('example') === 'multi-framework-counter') {
+        target.searchParams.set('example', 'counter-basic')
+      }
+      location.replace(target)
+    </script>
   </head>
   <body>
-    <main id="app"></main>
+    <a href="../demos/index.html">组件示例</a>
   </body>
 </html>
