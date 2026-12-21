@@ -1,0 +1,1 @@
+import{j as e}from"./jsx-runtime-Cf8x2fCZ.js";import{r as n}from"./index-9JtENZtb.js";/* empty css              */import"./index-yBjzXJbu.js";import"./_commonjsHelpers-Cpj98o6Y.js";function p(){const[t,o]=n.useState(0);return e.jsxs("button",{type:"button",className:"framework-counter",onClick:()=>o(r=>r+1),children:["点击次数：",t]})}export{p as default};
