@@ -1,0 +1,1 @@
+import{B as r}from"./index-CWecU0tn.js";import{d as s}from"./demoChatReply-DOTHVSQ9.js";import{i as t,c as a}from"./mockConversationStorage-DO_7xj8-.js";function u(e){if(!t)return r(e);const o=e.conversation;return r({...e,modelProviders:void 0,conversation:{...o,storage:o?.storage??a(),useMessageOptions:{...o?.useMessageOptions,responseProvider:s}}})}export{u};
